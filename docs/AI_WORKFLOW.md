@@ -22,7 +22,7 @@ task_id_format: TASK-NNN / BUG-NNN    # file names: TASK-001-short-slug.md
 roles_enabled: [Manager, Tasker, Coder, Auditor, Advisor, QA]
 
 auditor:
-  git_sync: off              # project folder is not a git repository yet
+  git_sync: off              # git repo since 2026-11-20 (github.com/soumyasubham-ssr/whatsapp-web-tools); owner commits and pushes
   git_scope: audited
   branch_policy: new-branch
   scan_chat_sessions: true
