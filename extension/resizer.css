@@ -1,0 +1,35 @@
+/* WhatsApp Web Tools — F1: resizable chat list column */
+
+#wab-resize-handle {
+  position: fixed;
+  display: none;
+  width: 8px;
+  z-index: 100;
+  cursor: col-resize;
+  touch-action: none;
+  background: transparent;
+}
+
+/* thin highlight line in the middle of the hit area */
+#wab-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: #00a884;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#wab-resize-handle:hover::after,
+html.wab-resizing #wab-resize-handle::after {
+  opacity: 1;
+}
+
+/* while dragging: no text selection, resize cursor everywhere */
+html.wab-resizing,
+html.wab-resizing * {
+  user-select: none !important;
+  cursor: col-resize !important;
+}

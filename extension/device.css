@@ -1,0 +1,22 @@
+/* WhatsApp Web Tools — F7: device label next to the message time (TASK-008) */
+.wab-device {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-end: 4px;
+  color: inherit; /* the time's secondary colour */
+  opacity: 0.85;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  pointer-events: auto;
+}
+.wab-device svg { flex: 0 0 auto; }
+/* BUG-009: invisible copy inside WhatsApp's time spacer — takes width, shows nothing */
+.wab-device.wab-device-ghost {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

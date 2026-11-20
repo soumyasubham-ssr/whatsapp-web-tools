@@ -1,0 +1,44 @@
+/* WhatsApp Web Tools — F11: keep view-once messages (TASK-021) */
+.wab-vo-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 2px 8px 4px;
+  padding: 6px 10px;
+  max-width: 65%;
+  border-left: 3px solid #00a884;
+  border-radius: 6px;
+  background: rgba(0, 168, 132, 0.08);
+  color: #111b21;
+  font-size: 13px;
+  line-height: 18px;
+}
+body.dark .wab-vo-box { background: rgba(33, 192, 99, 0.12); color: #e9edef; border-left-color: #21c063; }
+.wab-vo-box.wab-vo-nokeys,
+.wab-vo-box.wab-vo-failed,
+.wab-vo-box.wab-vo-gone { border-left-color: #8696a0; background: rgba(134, 150, 160, 0.12); }
+.wab-vo-note { font-weight: 500; overflow-wrap: anywhere; }
+.wab-vo-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 12px;
+  border: 1px solid #00a884;
+  border-radius: 13px;
+  background: transparent;
+  color: #008069;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.wab-vo-btn:hover { background: rgba(0, 168, 132, 0.1); }
+.wab-vo-btn:focus-visible { outline: 2px solid #00a884; outline-offset: 2px; }
+body.dark .wab-vo-btn { border-color: #21c063; color: #21c063; }
+
+/* viewer: built on the F13 modal styles (read-receipts.css), wider for media */
+.wab-vo-viewer { width: auto; max-width: min(92vw, 960px); }
+.wab-vo-media { display: block; margin: 0 auto 16px; border-radius: 6px; }
+.wab-vo-image, .wab-vo-video { max-width: 100%; max-height: 70vh; background: #000; }
+.wab-vo-ptt, .wab-vo-audio { width: min(420px, 80vw); }
+.wab-vo-viewer a.wab-modal-btn { display: inline-flex; align-items: center; text-decoration: none; }

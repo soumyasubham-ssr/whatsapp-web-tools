@@ -1,0 +1,15 @@
+# Third-party reference extensions (studied, not copied; other people's code and licences)
+ref/
+
+# Release builds and the CRX signing key (keep the key private and backed up)
+dist/
+*.crx
+*.pem
+.keys/
+
+# Editor / OS clutter
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

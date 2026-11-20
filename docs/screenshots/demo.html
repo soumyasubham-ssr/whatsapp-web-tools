@@ -1,0 +1,251 @@
+<!doctype html>
+<!--
+  WhatsApp Web Tools — screenshot demo page.
+  A WhatsApp-Web-like layout with MADE-UP people, groups and messages (no real data),
+  styled with the extension's own CSS. The settings panel is the real settings.js,
+  running with a small chrome.storage stand-in. Scenes: ?shot=panel|forward|chats|blur|export
+  Make the PNGs with headless Chrome (see docs/screenshots/README.md).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WhatsApp Web Tools — demo</title>
+<link rel="stylesheet" href="../../extension/settings.css">
+<link rel="stylesheet" href="../../extension/chatlist.css">
+<link rel="stylesheet" href="../../extension/device.css">
+<link rel="stylesheet" href="../../extension/deleted.css">
+<link rel="stylesheet" href="../../extension/read-receipts.css">
+<link rel="stylesheet" href="../../extension/blur.css">
+<link rel="stylesheet" href="../../extension/forward.css">
+<link rel="stylesheet" href="../../extension/resizer.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; background: #161717; color: #e9edef; overflow: hidden; }
+  button { font-family: inherit; }
+  #app { height: 100%; }
+  .row { display: flex; height: 100%; position: relative; }
+  /* nav rail */
+  .rail { flex: 0 0 64px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 10px 0; background: #1d1f1f; border-right: 1px solid #2a2c2c; }
+  .rail .grp { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .rail button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: #aebac1; display: grid; place-items: center; cursor: pointer; }
+  .rail button[aria-pressed="true"] { background: #2e3030; color: #e9edef; }
+  .rail .me { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#7c5cff,#21c063); }
+  /* chat list column */
+  .col { flex: 0 0 408px; position: relative; display: flex; flex-direction: column; background: #161717; border-right: 1px solid #2a2c2c; z-index: 1; }
+  .col > header { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px 0 20px; }
+  .col h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  .hbtns { display: flex; gap: 8px; align-items: center; }
+  .hbtns button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: #aebac1; display: grid; place-items: center; }
+  .hbtns .new { background: #21c063; color: #111b21; }
+  #side { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .search { margin: 0 16px 8px; height: 40px; border-radius: 20px; background: #2e2f2f; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: #8696a0; font-size: 15px; }
+  .filters { display: flex; gap: 8px; padding: 4px 16px 10px; }
+  .filters span { padding: 6px 12px; border-radius: 16px; border: 1px solid #2e3a3f; color: #aebac1; font-size: 14px; }
+  .filters span.on { background: #103529; color: #21c063; border-color: transparent; }
+  #pane-side { flex: 1; overflow: hidden; }
+  .chat { display: flex; align-items: center; gap: 14px; padding: 0 16px; height: 72px; }
+  .chat:hover { background: #222424; }
+  .av { position: relative; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 17px; color: #fff; }
+  .av img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+  .cbody { flex: 1; min-width: 0; border-bottom: 1px solid #222525; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  .cline { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .cname { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctime { font-size: 12px; color: #8696a0; flex: none; }
+  .ctime.unread { color: #21c063; }
+  .cprev { font-size: 14px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { flex: none; min-width: 20px; height: 20px; border-radius: 10px; background: #21c063; color: #111b21; font-size: 12px; font-weight: 600; display: grid; place-items: center; padding: 0 6px; }
+  /* conversation */
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #0f1111; background-image: radial-gradient(#1c1f1f 1px, transparent 1px); background-size: 22px 22px; }
+  #main > header { height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: #161717; border-bottom: 1px solid #222525; }
+  #main > header .av { flex-basis: 40px; width: 40px; height: 40px; font-size: 15px; }
+  .hname { font-size: 16px; }
+  .hsub { font-size: 13px; color: #8696a0; }
+  .msgs { flex: 1; overflow: hidden; padding: 18px 8% 8px; display: flex; flex-direction: column; gap: 6px; }
+  .day { align-self: center; background: #1d1f1f; color: #aebac1; font-size: 12.5px; padding: 5px 12px; border-radius: 8px; margin: 6px 0; }
+  .m { display: flex; }
+  .m.out { justify-content: flex-end; }
+  .bubble { max-width: 62%; padding: 6px 8px 6px 9px; border-radius: 8px; background: #242626; font-size: 14.2px; line-height: 19px; }
+  .out .bubble { background: #144d37; }
+  .author { font-size: 12.8px; font-weight: 600; margin-bottom: 2px; }
+  .meta { float: right; margin: 6px 0 -4px 10px; display: inline-flex; align-items: center; font-size: 11px; color: #8696a0; gap: 3px; }
+  .out .meta { color: #a3c4b8; }
+  .ticks { color: #53bdeb; }
+  .photo { width: 260px; height: 150px; border-radius: 6px; margin-bottom: 4px; background: linear-gradient(135deg, #2f6f62, #183a52 55%, #c58b3a); }
+  footer { padding: 10px 16px; background: #161717; }
+  .compose { height: 44px; border-radius: 22px; background: #2e2f2f; display: flex; align-items: center; padding: 0 18px; color: #8696a0; font-size: 15px; }
+  .receipt-wrap { display: flex; justify-content: center; padding: 6px 0 2px; }
+  .receipt-wrap .wab-receipt-btn { position: static; transform: none; }
+  body.shot-forward .receipt-wrap, body.shot-blur .receipt-wrap, body.shot-chats .receipt-wrap { display: none; }
+  /* forward dialog (WhatsApp's own look) */
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 20; }
+  .fwd { position: absolute; z-index: 21; left: 470px; top: 28px; width: 440px; bottom: 28px; background: #1d1f1f; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; overflow: hidden; }
+  .fwd header { display: flex; align-items: center; gap: 18px; padding: 18px 20px 10px; }
+  .fwd header b { flex: 1; font-weight: 500; font-size: 17px; }
+  .fwd .ng { border: 1px solid #2e3a3f; color: #21c063; border-radius: 18px; padding: 6px 14px; font-size: 14px; }
+  .fwd .search { margin: 4px 20px 8px; border: 2px solid #21c063; background: #161717; }
+  .fwd .list { flex: 1; overflow: hidden; padding: 4px 0; }
+  .fwd .sec { color: #8696a0; font-size: 14px; padding: 12px 24px 6px; }
+  .fwd .chat { padding: 0 20px; }
+  .cb { flex: 0 0 18px; height: 18px; border: 2px solid #8696a0; border-radius: 3px; display: grid; place-items: center; }
+  .cb.on { background: #21c063; border-color: #21c063; }
+  .fwd .bar { display: flex; align-items: center; gap: 12px; padding: 12px 18px 16px; background: #161717; }
+  .fwd .bar > span:first-child { flex: 1; color: #d1d7db; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .send { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; background: #21c063; display: grid; place-items: center; color: #111b21; }
+</style>
+</head>
+<body class="dark">
+<div id="app"><div class="row" id="row"></div></div>
+
+<script>
+/* ---------- made-up data ---------- */
+const C = ['#00a884','#7c5cff','#e5735d','#3a8ee6','#d9a520','#c4508a','#4aa96c','#8a6fdf','#e0904c','#2d9cdb'];
+const people = [
+  { n: 'Design Team', g: 1, t: '10:42 am', p: 'Ananya: Final mockups are in the folder', u: 4 },
+  { n: 'Rahul Verma', t: '10:31 am', p: 'Sounds good, see you at 5', u: 0 },
+  { n: 'Weekend Trek 🏔️', g: 1, t: '10:18 am', p: 'Kabir: Bring a rain jacket', u: 12 },
+  { n: 'Priya Nair', t: '9:57 am', p: 'Photo', u: 1 },
+  { n: 'Product Launch', g: 1, t: '9:40 am', p: 'Meera: Press kit approved ✅', u: 0 },
+  { n: 'Arjun Mehta', t: 'Yesterday', p: 'Thanks for the notes!', u: 0 },
+  { n: 'Book Club', g: 1, t: 'Yesterday', p: 'Next pick: The Overstory', u: 0 },
+  { n: 'Sara Thomas', t: 'Yesterday', p: 'Call me when you are free', u: 0 },
+  { n: 'Family', g: 1, t: 'Tuesday', p: 'Mom: Dinner on Sunday?', u: 0 },
+  { n: 'Vikram Rao', t: 'Monday', p: 'Invoice sent', u: 0 },
+];
+const GROUP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 18.5c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5v1h-13z"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M16 13.1c3.2.1 5.5 2 5.5 5v1.4H17v-1c0-2-.8-3.9-2.3-5.1.4-.2.9-.3 1.3-.3z"/></svg>';
+const PHONE = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>';
+const PC = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>';
+const ini = (n) => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('');
+const svgAvatar = (n, i) => 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${C[i % C.length]}"/><text x="24" y="30" font-family="Segoe UI,Arial" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">${ini(n)}</text></svg>`);
+const shot = new URLSearchParams(location.search).get('shot') || 'panel';
+document.body.classList.add('shot-' + shot);
+
+function avatar(p, i) {
+  const badge = p.g ? `<span class="wab-gb" aria-hidden="true">${GROUP_ICON}</span>` : '';
+  return `<div class="av wab-gb-host"><img alt="" src="${svgAvatar(p.n, i)}">${badge}</div>`;
+}
+function chatRow(p, i) {
+  return `<div class="chat" role="row"><div data-testid="cell-frame-container" style="display:contents"><div>${avatar(p, i)}</div>
+    <div class="cbody"><div class="cline"><span class="cname" data-testid="cell-frame-title">${p.n}</span><span class="ctime ${p.u ? 'unread' : ''}">${p.t}</span></div>
+    <div class="cline" data-testid="cell-frame-secondary"><div class="cprev">${p.p}</div>${p.u ? `<span class="badge">${p.u}</span>` : '<span></span>'}</div></div></div></div>`;
+}
+const dev = (kind) => `<span class="wab-device">${kind === 'web' ? PC : PHONE}<span>${{ android: 'Android', iphone: 'iPhone', web: 'Web/Desktop' }[kind]}</span></span>`;
+function msg({ out, author, text, time, device, photo, deleted }) {
+  // like WhatsApp: the restored block is a direct child of the message row ([data-id])
+  const box = deleted
+    ? `<div class="wab-deleted-box"><div class="wab-deleted-text">${deleted}</div><div class="wab-deleted-note">Deleted at 10:39 am</div></div>`
+    : '';
+  const body = deleted
+    ? '<span class="copyable-text" style="color:#8696a0;font-style:italic">This message was deleted</span>'
+    : `${photo ? '<div data-testid="media-url-provider"><div class="photo"></div></div>' : ''}<span class="copyable-text">${text}</span>`;
+  return `<div class="m ${out ? 'out' : ''}" role="row"><div data-id="x" class="bubble"><div data-testid="msg-container">
+    ${author ? `<div><span data-testid="author" class="author" style="color:${author[1]}">${author[0]}</span></div>` : ''}
+    ${body}<span class="meta">${device ? dev(device) : ''}<span>${time}</span>${out ? '<span class="ticks">✓✓</span>' : ''}</span></div>${box}</div></div>`;
+}
+
+/* ---------- page ---------- */
+const railBtn = (label, icon, pressed) => `<div><span><div><button data-navbar-item aria-label="${label}" aria-pressed="${pressed ? 'true' : 'false'}">${icon}</button></div></span></div>`;
+const I = {
+  chats: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  calls: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  status: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8" stroke-dasharray="4 2"/><circle cx="12" cy="12" r="4"/></svg>',
+  ch: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>',
+  comm: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 19c0-3 3-5 6-5s6 2 6 5M12 19c0-3 2.5-5 5-5s5 2 5 5"/></svg>',
+  media: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>',
+};
+const archive = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16l1.5 3v12.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V7z"/><path d="M2.5 8h19M12 11v6M9 14l3 3 3-3" stroke-linecap="round"/></svg>';
+
+document.getElementById('row').innerHTML = `
+  <header class="rail">
+    <div class="grp">${railBtn('Chats', I.chats, true)}${railBtn('Calls', I.calls)}${railBtn('Status', I.status)}${railBtn('Channels', I.ch)}${railBtn('Communities', I.comm)}</div>
+    <div class="grp">${railBtn('Media', I.media)}<div><span><div><button data-navbar-item aria-label="You"><span class="me"></span></button></div></span></div></div>
+  </header>
+  <div class="col">
+    <header><h1>WhatsApp</h1><div class="hbtns">
+      <button aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+      <div id="wab-arch-item"><button class="wab-arch-btn" aria-label="Archived">${archive}<span class="wab-arch-count">3</span></button></div>
+      <button class="new" aria-label="New chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
+    </div></header>
+    <div id="side">
+      <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search or start a new chat</div>
+      <div class="filters"><span class="on">All</span><span>Unread 17</span><span>Favourites</span><span>Groups</span></div>
+      <div id="pane-side">${people.map(chatRow).join('')}</div>
+    </div>
+  </div>
+  <div id="main">
+    <header><div data-testid="conversation-header-avatar">${avatar(people[0], 0)}</div>
+      <div data-testid="conversation-info-header"><div class="hname" data-testid="conversation-info-header-chat-title">Design Team</div><div class="hsub" data-testid="chat-subtitle">Ananya, Kabir, Meera, Rahul, You</div></div></header>
+    <div class="msgs">
+      <div class="day">Today</div>
+      ${msg({ author: ['Ananya', '#e5735d'], text: 'Morning! Final mockups for the onboarding flow are in the shared folder.', time: '10:21 am', device: 'web' })}
+      ${msg({ author: ['Kabir', '#53bdeb'], photo: 1, text: 'Whiteboard from yesterday 📸', time: '10:24 am', device: 'android' })}
+      ${msg({ out: 1, text: 'Looks great — I will review them before lunch.', time: '10:30 am', device: 'web' })}
+      ${msg({ author: ['Meera', '#d9a520'], deleted: 'Can we move the review to Friday instead?', time: '10:36 am', device: 'iphone' })}
+      ${msg({ author: ['Ananya', '#e5735d'], text: 'Friday works for me 👍', time: '10:42 am', device: 'iphone' })}
+    </div>
+    <div class="receipt-wrap"><button class="wab-receipt-btn" type="button">Mark as read</button></div>
+    <footer data-testid="compose-box"><div class="compose" data-testid="conversation-compose-box-input">Type a message</div></footer>
+  </div>`;
+
+/* ---------- scenes ---------- */
+const SETTINGS = { forwardBoost: true, forwardMax: 20, privacyBlur: shot === 'blur', restoreDeleted: true, hideOnline: true, hideTyping: true };
+const TAB = { panel: 'privacy', chats: 'chats', export: 'export' }[shot] || 'privacy';
+
+// chrome.storage stand-in for settings.js (demo only)
+window.chrome = Object.assign(window.chrome || {}, {
+  runtime: { id: 'demo', getManifest: () => ({ version: '1.0.0' }) },
+  storage: {
+    local: { get: (k, cb) => cb({ wabSettings: SETTINGS, wabPanelTab: TAB }), set: () => {}, remove: () => {} },
+    onChanged: { addListener: () => {} },
+  },
+});
+
+if (shot === 'blur') {
+  const h = document.documentElement.classList;
+  ['wab-blur-on', 'wab-blur-messages', 'wab-blur-previews', 'wab-blur-media', 'wab-blur-avatars', 'wab-blur-names'].forEach((c) => h.add(c));
+}
+
+if (shot === 'forward') {
+  const pick = [0, 2, 4, 6];
+  const row = (p, i, on) => `<div class="chat"><span class="cb ${on ? 'on' : ''}">${on ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111b21" stroke-width="4"><path d="M4 12l5 5L20 6"/></svg>' : ''}</span>${avatar(p, i)}
+    <div class="cbody" style="border:0"><div class="cname">${p.n}</div><div class="cprev">${p.g ? 'Group' : 'Contact'}</div></div></div>`;
+  const chips = [['Work', 12, 1], ['Design', 6, 1], ['Friends', 9, 0], ['Family', 5, 0], ['Clients', 8, 0], ['Book Club', 4, 0]];
+  document.getElementById('row').insertAdjacentHTML('beforeend', `
+    <div class="scrim"></div>
+    <div class="fwd" role="dialog">
+      <header><span style="font-size:22px;color:#aebac1">✕</span><b>Forward message to</b><span class="ng">New group</span></header>
+      <div class="search" data-testid="chat-list-search-container"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search name, number or @username</div>
+      <div class="wab-flc"><div class="wab-flc-row" role="group" aria-label="Your lists">
+        ${chips.map(([n, c, on]) => `<button class="wab-flc-chip" aria-pressed="${on ? 'true' : 'false'}"><span class="wab-flc-name">${n}</span><span class="wab-flc-count">${c}</span></button>`).join('')}
+      </div><div class="wab-flc-note">Added 16 of 18 from “Design”. Limit is 20 chats. The chat you're forwarding from is skipped.</div></div>
+      <div class="list"><div class="sec">Recent chats</div>${people.slice(0, 7).map((p, i) => row(p, i, pick.includes(i))).join('')}</div>
+      <div class="bar"><span>Design Team, Weekend Trek, Product Launch, Book Club, +16 more</span><span class="send"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5l18-8.5L3 3.5v6.5l12 2-12 2z"/></svg></span></div>
+    </div>`);
+}
+if (shot === 'chats') {
+  document.body.insertAdjacentHTML('beforeend',
+    '<div id="wab-forward-progress" class="wab-fp-show" role="status"><span class="wab-fp-text">Forwarding… 10 of 20 chats</span><button class="wab-fp-cancel" type="button">Cancel</button></div>');
+}
+</script>
+<script src="../../extension/settings.js"></script>
+<script>
+// open the real panel (not in the blur / forward scenes) and show the right part of it
+if (!['blur', 'forward'].includes(shot)) {
+  const open = () => {
+    const b = document.getElementById('wab-nav-btn');
+    if (!b) return setTimeout(open, 50);
+    b.click();
+    setTimeout(() => {
+      if (shot === 'chats') {
+        const sec = [...document.querySelectorAll('#wab-panel h2, #wab-panel h3, #wab-panel .wab-sec-title')].find((h) => /forward/i.test(h.textContent));
+        const body = document.querySelector('#wab-panel .wab-p-body');
+        if (sec && body) body.scrollTop = sec.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 70;
+      }
+    }, 150);
+  };
+  open();
+}
+</script>
+</body>
+</html>

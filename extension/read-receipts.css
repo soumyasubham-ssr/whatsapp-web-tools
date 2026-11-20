@@ -1,0 +1,94 @@
+/* WhatsApp Web Tools — F3: "Mark as read" / "Mark as viewed" buttons (TASK-004) */
+.wab-receipt-btn {
+  position: fixed;
+  z-index: 10000;
+  padding: 6px 14px;
+  border: 1px solid #00a884;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #008069;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(11, 20, 26, 0.15);
+}
+.wab-receipt-btn[hidden] { display: none; }
+.wab-receipt-btn:hover { background: #f0faf7; }
+.wab-receipt-btn:disabled { opacity: 0.6; cursor: default; }
+.wab-receipt-btn:focus-visible { outline: 2px solid #00a884; outline-offset: 2px; }
+body.dark .wab-receipt-btn { background: #202c33; color: #21c063; border-color: #21c063; }
+body.dark .wab-receipt-btn:hover { background: #2a3942; }
+
+/* status viewer: bottom centre, above WhatsApp's overlay */
+#wab-mark-viewed {
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 100000;
+}
+
+/* F13: held-chat marker in the chat list (TASK-014) */
+.wab-held-marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin: 0 4px;
+  color: #008069;
+  vertical-align: middle;
+  pointer-events: auto;
+}
+body.dark .wab-held-marker { color: #21c063; }
+
+/* F13: "Send read receipts?" confirmation (TASK-014) */
+.wab-modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 20, 26, 0.45);
+  font-family: inherit;
+}
+.wab-modal {
+  width: min(420px, 100%);
+  padding: 22px 24px 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111b21;
+  box-shadow: 0 17px 50px rgba(11, 20, 26, 0.19), 0 12px 15px rgba(11, 20, 26, 0.24);
+}
+.wab-modal-title { margin: 0 0 8px; font-size: 18px; font-weight: 500; line-height: 24px; }
+.wab-modal-text { margin: 0 0 20px; font-size: 14px; line-height: 20px; color: #3b4a54; overflow-wrap: anywhere; }
+.wab-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.wab-modal-btn {
+  min-width: 88px;
+  min-height: 36px;
+  padding: 0 18px;
+  border: 1px solid #d1d7db;
+  border-radius: 18px;
+  background: transparent;
+  color: #008069;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.wab-modal-btn:hover { background: rgba(11, 20, 26, 0.05); }
+.wab-modal-primary { border-color: #00a884; background: #00a884; color: #ffffff; }
+.wab-modal-primary:hover { background: #008f72; }
+.wab-modal-btn:focus-visible { outline: 2px solid #00a884; outline-offset: 2px; }
+body.dark .wab-modal-back { background: rgba(0, 0, 0, 0.6); }
+body.dark .wab-modal { background: #1d1f1f; color: #e9edef; box-shadow: 0 17px 50px rgba(0, 0, 0, 0.5); }
+body.dark .wab-modal-text { color: #aebac1; }
+body.dark .wab-modal-btn { border-color: #3b4a54; color: #21c063; }
+body.dark .wab-modal-btn:hover { background: rgba(255, 255, 255, 0.06); }
+body.dark .wab-modal-primary { border-color: #21c063; background: #21c063; color: #111b21; }
+body.dark .wab-modal-primary:hover { background: #1ea952; }
+@media (prefers-reduced-motion: no-preference) {
+  .wab-modal { animation: wab-modal-in 120ms ease-out; }
+  @keyframes wab-modal-in { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+}

@@ -1,0 +1,152 @@
+/* WhatsApp Web Tools — F14: privacy blur (TASK-015)
+ *
+ * blur.js only sets classes / variables on <html>; everything else is here.
+ * Selectors use WhatsApp's data-testid hooks, checked in the live page
+ * 2026-11-18 (docs/PROJECT.md → landmarks). A selector that stops matching
+ * simply does nothing.
+ *
+ * Pattern per item (one rule, nothing to override):
+ *   html.wab-blur-<item><not app-hover> <scope>:not(:hover, :focus-within) <target> { filter: blur(...) }
+ * The scope is the whole message / chat row / header, so pointing anywhere on it
+ * reveals it (no flicker at the edges of small text). Leaving it blurs again.
+ * html.wab-blur-apphover:hover = pointer inside the page → nothing is blurred.
+ */
+
+/* ---- fade in on reveal (~0.2s after a short delay); "Reveal instantly" = 0 ---- */
+html.wab-blur-on { --wab-blur-fade: 0.2s; --wab-blur-delay: 0.1s; }
+html.wab-blur-on.wab-blur-nodelay { --wab-blur-fade: 0s; --wab-blur-delay: 0s; }
+html.wab-blur-on :is(
+  #main [data-testid="msg-container"] :is(.copyable-text, [data-testid="quoted-message"], [data-testid="media-url-provider"],
+    [data-testid*="sticker"], [data-testid="document-thumb"], img:not(.emoji, [data-testid="media-url-provider"] img)),
+  #main div:has(> [data-testid="author"]),
+  #main [data-testid="group-chat-profile-picture"],
+  #main footer [data-testid="conversation-compose-box-input"],
+  [data-testid="cell-frame-secondary"] > div:first-child,
+  [data-testid="cell-frame-container"] > div:first-child img,
+  [data-testid="cell-frame-title"],
+  [data-testid="conversation-header-avatar"] img,
+  [data-testid="conversation-info-header-chat-title"],
+  [data-testid="chat-subtitle"],
+  [data-testid="media-canvas-img"]
+) {
+  transition: filter var(--wab-blur-fade) ease var(--wab-blur-delay), opacity var(--wab-blur-fade) ease var(--wab-blur-delay);
+}
+
+/* ---- messages in the open chat: text, captions, quotes (not time/ticks: msg-meta is outside) ---- */
+html.wab-blur-messages:not(.wab-blur-apphover:hover) #main [data-id]:not(:hover, :focus-within)
+  [data-testid="msg-container"] :is(.copyable-text, [data-testid="quoted-message"]) {
+  filter: blur(var(--wab-blur-messages, 8px));
+}
+
+/* our own message blocks (direct children of the message row): F6/F12 restored deleted
+   messages and F11 kept view-once media — their text and media blur like WhatsApp's own */
+html.wab-blur-messages:not(.wab-blur-apphover:hover) #main [data-id]:not(:hover, :focus-within)
+  > .wab-deleted-box .wab-deleted-text {
+  filter: blur(var(--wab-blur-messages, 8px));
+}
+html.wab-blur-media:not(.wab-blur-apphover:hover) #main [data-id]:not(:hover, :focus-within)
+  > :is(.wab-deleted-box, .wab-vo-box) :is(img, video, .wab-deleted-file, .wab-deleted-media) {
+  filter: blur(var(--wab-blur-media, 14px));
+}
+
+/* ---- last-message previews in the chat list (the unread counter cell stays clear) ---- */
+html.wab-blur-previews:not(.wab-blur-apphover:hover) #pane-side [role="row"]:not(:hover, :focus-within)
+  [data-testid="cell-frame-secondary"] > div:first-child {
+  filter: blur(var(--wab-blur-previews, 6px));
+}
+
+/* ---- photos, videos, stickers, documents, link previews in messages ---- */
+html.wab-blur-media:not(.wab-blur-apphover:hover) #main [data-id]:not(:hover, :focus-within)
+  [data-testid="msg-container"] :is(
+    [data-testid="media-url-provider"],
+    [data-testid*="sticker"],
+    [data-testid="document-thumb"],
+    img:not(.emoji, [data-testid="media-url-provider"] img)
+  ) {
+  filter: blur(var(--wab-blur-media, 14px));
+}
+html.wab-blur-media #main [data-testid="msg-container"] [data-testid="image-thumb"] { overflow: hidden; } /* keep the blur inside the bubble */
+
+/* ---- thumbnail strip of the media viewer (the full-size image is never blurred) ---- */
+html.wab-blur-gallery:not(.wab-blur-apphover:hover) [data-testid="media-canvas"]:not(:hover, :focus-within)
+  [data-testid="media-canvas-img"] {
+  filter: blur(var(--wab-blur-gallery, 10px));
+}
+html.wab-blur-gallery [data-testid="media-canvas"] { overflow: hidden; }
+
+/* ---- profile photos: chat list & drawers, chat header, group senders ---- */
+html.wab-blur-avatars:not(.wab-blur-apphover:hover) :is(
+  [data-testid="cell-frame-container"]:not(:hover, :focus-within) > div:first-child img,
+  [data-testid="conversation-header-avatar"]:not(:hover) img,
+  #main [data-testid="group-chat-profile-picture"]:not(:hover, :focus-within) /* floats outside the message rows */
+) {
+  filter: blur(var(--wab-blur-avatars, 6px));
+}
+
+/* ---- contact and group names: chat list & drawers, chat header (+ members line), group senders ---- */
+html.wab-blur-names:not(.wab-blur-apphover:hover) :is(
+  [data-testid="cell-frame-container"]:not(:hover, :focus-within) [data-testid="cell-frame-title"],
+  [data-testid="conversation-info-header"]:not(:hover, :focus-within) :is([data-testid="conversation-info-header-chat-title"], [data-testid="chat-subtitle"]),
+  #main [data-id]:not(:hover, :focus-within) div:has(> [data-testid="author"])
+) {
+  filter: blur(var(--wab-blur-names, 6px));
+}
+
+/* ---- typing box: faint, not blurred, so typing still works; hover shows it (focus doesn't,
+        or it would always show while typing) ---- */
+html.wab-blur-input:not(.wab-blur-apphover:hover) #main footer [data-testid="compose-box"]:not(:hover)
+  [data-testid="conversation-compose-box-input"] {
+  opacity: 0.2;
+  filter: grayscale(1);
+}
+
+/* ---- never blur our own UI or WhatsApp's dialogs and menus ---- */
+:is(#wab-panel, .wab-modal-back, [role="dialog"], [role="application"], [role="menu"]) :is(
+  [data-testid="cell-frame-container"] > div:first-child img,
+  [data-testid="cell-frame-title"],
+  [data-testid="media-canvas-img"]
+) {
+  filter: none !important;
+}
+
+/* ---- F15: whole window blurred when idle (TASK-016) ----
+   The shield covers the page and blurs what is behind it (backdrop-filter), so
+   WhatsApp's own elements are never restyled (a filter on them would change how
+   their fixed overlays are laid out). It also catches the click that wakes the page. */
+#wab-idle-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: transparent;
+  cursor: default;
+  backdrop-filter: none;
+  transition: backdrop-filter 0.3s ease;
+}
+html.wab-idle #wab-idle-shield {
+  backdrop-filter: blur(var(--wab-idle-blur, 16px));
+}
+#wab-idle-shield[hidden] { display: none; }
+
+/* ---- F16: "Privacy blur on/off" toast after Alt+X (TASK-017) ---- */
+#wab-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 2147483646;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: #202c33;
+  color: #e9edef;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  font-family: inherit;
+  box-shadow: 0 6px 18px rgba(11, 20, 26, 0.3);
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+#wab-toast.wab-toast-show { opacity: 1; transform: translate(-50%, 0); }
+body.dark #wab-toast { background: #e9edef; color: #111b21; }
+@media (prefers-reduced-motion: reduce) { #wab-toast { transition: none; } }

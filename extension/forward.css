@@ -1,0 +1,92 @@
+/* WhatsApp Web Tools — F23 forward progress line (TASK-024) */
+#wab-forward-progress {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 2147483645;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 12px 10px 18px;
+  border-radius: 8px;
+  background: #202c33;
+  color: #e9edef;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  box-shadow: 0 6px 18px rgba(11, 20, 26, 0.3);
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+#wab-forward-progress.wab-fp-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#wab-forward-progress .wab-fp-cancel {
+  border: 0;
+  border-radius: 16px;
+  padding: 4px 12px;
+  background: transparent;
+  color: #21c063;
+  font: inherit;
+  cursor: pointer;
+}
+#wab-forward-progress .wab-fp-cancel:hover { background: rgba(33, 192, 99, 0.12); }
+#wab-forward-progress .wab-fp-cancel:focus-visible { outline: 2px solid #21c063; outline-offset: 2px; }
+#wab-forward-progress .wab-fp-cancel[hidden] { display: none; }
+body.dark #wab-forward-progress { background: #e9edef; color: #111b21; }
+body.dark #wab-forward-progress .wab-fp-cancel { color: #008069; }
+@media (prefers-reduced-motion: reduce) { #wab-forward-progress { transition: none; } }
+
+/* ---------- F24: List chips in the forward dialog (TASK-025) ---------- */
+.wab-flc { padding: 4px 20px 8px; }
+/* chips wrap onto as many rows as needed, so every list is visible (BUG-010) */
+.wab-flc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 0 4px;
+}
+.wab-flc-chip {
+  --wab-flc-fg: #54656f;
+  --wab-flc-border: #d1d7db;
+  --wab-flc-on-bg: #d9fdd3;
+  --wab-flc-on-fg: #008069;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--wab-flc-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--wab-flc-fg);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wab-flc-chip:hover:not(:disabled) { background: rgba(0, 0, 0, 0.05); }
+.wab-flc-chip:focus-visible { outline: 2px solid #008069; outline-offset: 2px; }
+.wab-flc-chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--wab-flc-on-bg);
+  color: var(--wab-flc-on-fg);
+}
+.wab-flc-chip:disabled { opacity: 0.5; cursor: default; }
+.wab-flc-name { overflow: hidden; text-overflow: ellipsis; }
+.wab-flc-count { font-size: 12px; opacity: 0.75; }
+.wab-flc-note { margin-top: 4px; font-size: 13px; line-height: 18px; color: #667781; }
+.wab-flc-note[hidden] { display: none; }
+body.dark .wab-flc-chip {
+  --wab-flc-fg: #aebac1;
+  --wab-flc-border: #3b4a54;
+  --wab-flc-on-bg: #103529;
+  --wab-flc-on-fg: #21c063;
+}
+body.dark .wab-flc-chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
+body.dark .wab-flc-chip:focus-visible { outline-color: #21c063; }
+body.dark .wab-flc-note { color: #8696a0; }

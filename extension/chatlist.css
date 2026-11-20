@@ -1,0 +1,56 @@
+/* WhatsApp Web Tools — chat list extras (TASK-023): F21 group badge, F22 archived button */
+
+/* ---------- F21: group badge on the avatar's bottom-right ---------- */
+.wab-gb-host { position: relative; }
+.wab-gb {
+  --wab-gb-bg: #ffffff;
+  --wab-gb-fg: #54656f;
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--wab-gb-size, 16px);
+  height: var(--wab-gb-size, 16px);
+  border-radius: 50%;
+  background: var(--wab-gb-bg);
+  box-shadow: 0 0 0 2px var(--wab-gb-bg); /* ring so it reads as a separate badge */
+  color: var(--wab-gb-fg);
+  pointer-events: none; /* clicks still open the chat / photo */
+  filter: none !important; /* stays sharp under privacy blur (F14) */
+}
+body.dark .wab-gb {
+  --wab-gb-bg: #161717;
+  --wab-gb-fg: #aebac1;
+}
+.wab-gb svg { width: 72%; height: 72%; display: block; }
+
+/* ---------- F22: archived button in the chat list header ---------- */
+html.wab-arch-on [data-testid="chatlist-panel-archived-button"] { display: none !important; }
+#wab-arch-item[hidden] { display: none !important; }
+/* the copied Menu wrapper brings WhatsApp's 8px left margin on top of the group's 8px gap,
+   which made Menu → Archived 16px but Archived → New chat 8px (BUG-010) */
+#wab-arch-item { margin-left: 0 !important; }
+.wab-arch-btn { position: relative; }
+.wab-arch-count {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #1daa61;
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+body.dark .wab-arch-count { background: #21c063; color: #111b21; }
+.wab-arch-count[hidden] { display: none; }

@@ -1,0 +1,148 @@
+{
+  "manifest_version": 3,
+  "name": "WhatsApp Web Tools",
+  "version": "1.0.0",
+  "description": "Privacy tools, privacy blur, exports, forwarding to more chats, Lists in the forward dialog and more for WhatsApp Web.",
+  "homepage_url": "https://github.com/soumyasubham-ssr/whatsapp-web-tools",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "page/bridge.js",
+        "page/wa.js",
+        "page/read-receipts.js",
+        "page/auto-receipts.js",
+        "page/presence.js",
+        "page/typing.js",
+        "page/deleted.js",
+        "page/view-once.js",
+        "page/device.js",
+        "page/export-core.js",
+        "page/export-contacts.js",
+        "page/export-group-members.js",
+        "page/export-chat.js",
+        "page/chatlist.js",
+        "page/forward.js",
+        "page/forward-lists.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "resizer.js"
+      ],
+      "css": [
+        "resizer.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "settings.js"
+      ],
+      "css": [
+        "settings.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "css": [
+        "read-receipts.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "css": [
+        "deleted.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "status-download.js"
+      ],
+      "css": [
+        "status-download.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "css": [
+        "device.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "blur.js"
+      ],
+      "css": [
+        "blur.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "css": [
+        "chatlist.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "css": [
+        "view-once.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "css": [
+        "forward.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

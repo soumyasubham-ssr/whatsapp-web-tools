@@ -1,0 +1,31 @@
+/* WhatsApp Web Tools — F9: status download button (TASK-010) */
+#wab-status-dl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0 4px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #ffffff; /* the viewer's controls are white on a dark overlay in both themes */
+  cursor: pointer;
+  opacity: 0.9;
+}
+#wab-status-dl:hover { background: rgba(255, 255, 255, 0.15); opacity: 1; }
+#wab-status-dl:disabled { opacity: 0.4; cursor: default; }
+#wab-status-dl.wab-streaming:disabled { cursor: help; } /* tooltip explains: open the status again */
+#wab-status-dl:focus-visible { outline: 2px solid #00a884; outline-offset: 2px; }
+
+/* fallback when WhatsApp's top-bar controls can't be found */
+#wab-status-dl.wab-floating {
+  position: fixed;
+  top: 16px;
+  right: 72px;
+  z-index: 100000;
+  background: rgba(0, 0, 0, 0.35);
+}
+#wab-status-dl.wab-floating:hover { background: rgba(0, 0, 0, 0.55); }
