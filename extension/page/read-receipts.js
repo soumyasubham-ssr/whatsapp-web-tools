@@ -43,6 +43,8 @@
   const SEL = {
     main: '#main',
     footer: '#main footer', // compose box area of the open chat
+    header: '#main header', // open chat's header: photo + name, then WhatsApp's icon buttons
+    headerSkip: '[data-testid="conversation-info-header"], [data-testid="conversation-header-avatar"]', // name / photo area
     statusNav: 'button[data-navbar-item][aria-label="Status"]',
   };
 
@@ -224,19 +226,23 @@
   wab.receipts = { pendingFor, sendPending, onChange, heldChats, sameChat, STATUS_ID };
 
   // ---- UI: "Mark as read" in the open chat, "Mark as viewed" for statuses ----
-  let chatBtn = null;
+  // TASK-028 A: "Mark as read" is a round icon in the chat header's button row (left of
+  // WhatsApp's own icons), with a count badge. It used to float over the bottom-right corner,
+  // where WhatsApp's scroll-down button lives. Fallback when the row can't be found: a pill
+  // centred above the message box.
+  let headItem = null; // <span.wab-mr-item><button#wab-mark-read>…</button></span>
+  let chatBtn = null; // fallback pill
   let statusBtn = null;
+  const DOUBLE_TICK =
+    '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false">' +
+    '<path d="M1.6 12.9 3 11.5l4.3 4.3 8.6-8.6 1.4 1.4-10 10z"/><path d="m11.1 17 1.4-1.4.4.4 8.6-8.6 1.4 1.4-10 10z"/></svg>';
 
-  function makeButton(id, text, onClick) {
-    const b = document.createElement('button');
-    b.id = id;
-    b.type = 'button';
-    b.className = 'wab-receipt-btn';
-    b.textContent = text;
-    b.hidden = true;
+  /** Disable while sending, re-check the UI afterwards. */
+  function wireClick(b, onClick) {
     b.addEventListener('click', (ev) => {
       ev.preventDefault();
-      ev.stopPropagation();
+      ev.stopPropagation(); // the header opens Contact info on click
+      if (b.disabled) return;
       b.disabled = true;
       Promise.resolve(onClick())
         .catch((err) => console.warn(TAG, err))
@@ -245,7 +251,35 @@
           scheduleUi();
         });
     });
+  }
+
+  function makeButton(id, text, onClick) {
+    const b = document.createElement('button');
+    b.id = id;
+    b.type = 'button';
+    b.className = 'wab-receipt-btn';
+    b.textContent = text;
+    b.hidden = true;
+    wireClick(b, onClick);
     return b;
+  }
+
+  function makeHeadItem() {
+    const wrap = document.createElement('span');
+    wrap.className = 'wab-mr-item';
+    const b = document.createElement('button');
+    b.id = 'wab-mark-read';
+    b.type = 'button';
+    b.className = 'wab-mr-btn';
+    // WhatsApp's own double tick when page/wa-icons.js finds one, else ours
+    b.innerHTML = window.__wabIcon ? window.__wabIcon('markRead', 24) : DOUBLE_TICK;
+    const badge = document.createElement('span');
+    badge.className = 'wab-mr-count';
+    badge.setAttribute('aria-hidden', 'true');
+    b.appendChild(badge);
+    wrap.appendChild(b);
+    wireClick(b, markReadClicked);
+    return wrap;
   }
 
   function activeChatId() {
@@ -253,19 +287,85 @@
     return chat ? idOf(chat.id) : '';
   }
 
+  /**
+   * WhatsApp's button row in the open chat's header: { group, before, sample }, or null.
+   * Found from roles only: every button in `#main header` outside the chat's name/photo area;
+   * `group` = their closest common parent, `before` = the first button's wrapper in it.
+   */
+  function headerRow() {
+    const header = document.querySelector(SEL.header);
+    if (!header) return null;
+    const skip = header.querySelectorAll(SEL.headerSkip);
+    const inSkip = (b) => [...skip].some((s) => s.contains(b));
+    const btns = [...header.querySelectorAll('button, [role="button"]')].filter(
+      (b) => !b.closest('.wab-mr-item') && !inSkip(b) && b.getClientRects().length > 0
+    );
+    if (!btns.length) return null;
+    const first = btns[0];
+    const last = btns[btns.length - 1];
+    let group;
+    let before = first;
+    if (first === last || first.contains(last)) {
+      // one button: climb out of its single-child wrappers
+      group = first.parentElement;
+      while (group && group !== header && group.childElementCount === 1) {
+        before = group;
+        group = group.parentElement;
+      }
+    } else {
+      group = first.parentElement;
+      while (group && !group.contains(last)) group = group.parentElement;
+      while (before.parentElement !== group) before = before.parentElement;
+    }
+    return group ? { group, before, sample: first } : null;
+  }
+
   function placeChatButton() {
     const chatId = activeChatId();
-    const footer = document.querySelector(SEL.footer);
-    const show = !!(chatId && footer && pendingFor(chatId));
-    if (!show) {
+    const n = chatId && document.querySelector(SEL.main) ? pendingFor(chatId) : 0;
+    const row = n ? headerRow() : null;
+    // header icon
+    if (row) {
+      if (!headItem) headItem = makeHeadItem();
+      if (headItem.parentElement !== row.group || headItem.nextElementSibling !== row.before) row.group.insertBefore(headItem, row.before);
+      const b = headItem.firstElementChild;
+      const label = `Mark as read — ${n} held`;
+      if (b.getAttribute('aria-label') !== label) {
+        b.setAttribute('aria-label', label);
+        b.title = label;
+      }
+      const badge = b.querySelector('.wab-mr-count');
+      const txt = n > 99 ? '99+' : String(n);
+      if (badge.textContent !== txt) badge.textContent = txt;
+      // same icon colour as WhatsApp's neighbouring header icon (read once per chat header)
+      if (headItem.dataset.for !== chatId) {
+        headItem.dataset.for = chatId;
+        try {
+          headItem.style.setProperty('--wab-mr-fg', getComputedStyle(row.sample).color);
+        } catch {
+          /* CSS default */
+        }
+      }
+      headItem.hidden = false;
+    } else if (headItem) {
+      headItem.hidden = true;
+      if (!n && headItem.isConnected) headItem.remove();
+    }
+    // fallback pill, centred above the message box
+    const footer = !row && n ? document.querySelector(SEL.footer) : null;
+    if (!footer) {
       if (chatBtn) chatBtn.hidden = true;
       return;
     }
-    if (!chatBtn) chatBtn = makeButton('wab-mark-read', 'Mark as read', markReadClicked);
+    if (!chatBtn) {
+      chatBtn = makeButton('wab-mark-read-pill', 'Mark as read', markReadClicked);
+      chatBtn.classList.add('wab-receipt-pill');
+    }
     if (!chatBtn.isConnected) document.body.appendChild(chatBtn);
     const r = footer.getBoundingClientRect();
-    chatBtn.style.right = Math.max(8, window.innerWidth - r.right + 16) + 'px';
-    chatBtn.style.bottom = Math.max(8, window.innerHeight - r.top + 8) + 'px';
+    chatBtn.style.left = Math.round(r.left + r.width / 2) + 'px';
+    chatBtn.style.bottom = Math.max(8, Math.round(window.innerHeight - r.top + 12)) + 'px';
+    chatBtn.setAttribute('aria-label', `Mark as read — ${n} held`);
     chatBtn.hidden = false;
   }
 

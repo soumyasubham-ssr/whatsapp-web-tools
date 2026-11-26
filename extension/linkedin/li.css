@@ -1,0 +1,155 @@
+/* WhatsApp Web Tools — F29 LinkedIn on-page features (TASK-026), linkedin/li.js. Preview styles: editor/previews.css. */
+.wab-li-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #e0dfdc;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1d2226;
+  font: 14px/1 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+html.theme--dark .wab-li-bar { background: #1b1f23; color: #e9e9e9; border-color: #38434f; }
+#wab-li-float { position: fixed; z-index: 2147483000; }
+#wab-li-float[hidden] { display: none; }
+.wab-li-docked { position: relative; margin: 0 0 8px; box-shadow: none; }
+.wab-li-bar > button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.wab-li-bar > button:hover { background: rgba(0, 0, 0, 0.08); }
+html.theme--dark .wab-li-bar > button:hover { background: rgba(255, 255, 255, 0.1); }
+.wab-li-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  width: 280px;
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid #e0dfdc;
+  border-radius: 10px;
+  background: inherit;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+.wab-li-menu[hidden] { display: none; }
+.wab-li-menu > button, .wab-li-grid > button {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wab-li-menu > button:hover, .wab-li-grid > button:hover { background: rgba(0, 0, 0, 0.08); }
+.wab-li-grid { display: flex; flex-wrap: wrap; }
+.wab-li-grid > button { width: 36px; padding: 6px 0; text-align: center; font-size: 18px; }
+
+.wab-li-pvbtn {
+  height: 32px;
+  margin-right: 8px;
+  padding: 0 14px;
+  border: 1px solid #0a66c2;
+  border-radius: 16px;
+  background: transparent;
+  color: #0a66c2;
+  font: 600 14px -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+}
+.wab-li-pvbtn:hover { background: rgba(10, 102, 194, 0.1); }
+
+#wab-li-preview {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147482999;
+  width: min(400px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e0dfdc;
+  border-radius: 12px;
+  background: #f4f2ee;
+  color: #1d2226;
+  font: 14px -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+#wab-li-preview[hidden] { display: none; }
+#wab-li-preview header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e0dfdc; background: #ffffff; }
+#wab-li-preview header button { border: 0; background: none; font-size: 16px; cursor: pointer; color: #666666; }
+#wab-li-preview .wab-pvx { flex: 1 1 auto; overflow-y: auto; padding: 12px; }
+html.theme--dark #wab-li-preview { background: #000000; color: #e9e9e9; border-color: #38434f; }
+html.theme--dark #wab-li-preview header { background: #1b1f23; border-color: #38434f; }
+html.theme--dark #wab-li-preview .wab-pvx { --wab-pv-card: #1b1f23; --wab-pv-fg: #e9e9e9; --wab-pv-muted: #a8a8a8; --wab-pv-border: #38434f; }
+
+.wab-li-cprev { margin: 4px 0 6px; font: 13px -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+.wab-li-cprev-btn { padding: 0; border: 0; background: none; color: #0a66c2; font: inherit; font-weight: 600; cursor: pointer; }
+.wab-li-cprev-card { margin-top: 6px; padding: 8px 12px; border-radius: 0 8px 8px 8px; background: #f2f2f2; color: #1d2226; }
+html.theme--dark .wab-li-cprev-card { background: #2a2f35; color: #e9e9e9; }
+.wab-li-cprev-card[hidden] { display: none; }
+.wab-li-cprev-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px; color: #666666; }
+.wab-li-cprev-head strong { color: inherit; }
+.wab-li-cprev-av { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #8696a0, #c4ccd0); }
+.wab-li-cprev-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
+.wab-li-muted { color: #666666; font-style: italic; }
+
+.wab-li-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #666666;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.wab-li-save:hover { background: rgba(0, 0, 0, 0.08); color: #0a66c2; }
+.wab-li-save[data-state="true"] { color: #0a66c2; }
+
+.wab-li-eng {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: rgba(10, 102, 194, 0.12);
+  color: #0a66c2;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#wab-li-toast {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #1d2226;
+  color: #ffffff;
+  font: 14px -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+#wab-li-toast[hidden] { display: none; }
+#wab-li-toast button { border: 0; background: none; color: #70b5f9; font: inherit; font-weight: 600; cursor: pointer; }

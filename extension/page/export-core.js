@@ -11,6 +11,7 @@
  *   x.dateTime(msOrDate)                "YYYY-MM-DD HH:mm" for cells ('' if no time)
  *   x.pace(signal, ms = 0)              yields to the event loop; throws "Cancelled" if aborted
  *   x.checkCancel(signal)               throws "Cancelled" if aborted
+ *   x.loadHistory(chat, o)              paced "load earlier messages" (F19, F30); see the function
  *
  * columns = [{ key, title, width?, type? }]  type 'text' (default) or 'number'.
  * rows    = [{ [key]: value }]
@@ -50,6 +51,54 @@
     });
   }
   const str = (v) => (v == null ? '' : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v));
+
+  // ---------- older history (F19 chat export, F30 stats full scan) ----------
+  /**
+   * Loads a chat's older messages with WhatsApp's own "load earlier messages", one batch at a
+   * time, `gap` ms apart, until the oldest loaded message is before `fromMs` (0 = everything),
+   * WhatsApp has nothing older (`msgLoadState.noEarlierMsgs`) or 3 batches add nothing.
+   *   o.loadEarlier  WAWebChatLoadMessages.loadEarlierMsgs
+   *   o.before()     optional async hook run before each batch (e.g. wait while paused / offline)
+   *   o.onBatch(arr) optional, called with the loaded messages (oldest first) before each batch
+   * Resolves { complete, stuck?, batches }. Sends no receipts or presence (checked live, F19).
+   */
+  async function loadHistory(chat, o) {
+    const coll = chat.msgs;
+    const gap = Number(o.gap) || 0;
+    const timeout = Number(o.timeout) || 30000;
+    let stuck = 0;
+    let last = 0;
+    let batches = 0;
+    for (;;) {
+      const arr = coll.getModelsArray();
+      const oldest = arr.length ? (Number(arr[0].t) || 0) * 1000 : NaN;
+      if (o.onBatch) o.onBatch(arr, oldest);
+      const st = coll.msgLoadState;
+      if (st && st.noEarlierMsgs) return { complete: true, batches };
+      if (o.fromMs && Number.isFinite(oldest) && oldest < o.fromMs) return { complete: false, batches };
+      const wait = last + gap - Date.now();
+      await pace(o.signal, wait > 0 ? wait : 0);
+      if (o.before) await o.before();
+      const before = coll.length;
+      let timer;
+      try {
+        await Promise.race([
+          Promise.resolve(o.loadEarlier({ chat, msgCollection: coll })),
+          new Promise((resolve) => (timer = setTimeout(resolve, timeout))),
+        ]);
+      } catch (err) {
+        console.warn('[wab] loading earlier messages failed', err);
+      } finally {
+        clearTimeout(timer);
+      }
+      last = Date.now();
+      batches++;
+      checkCancel(o.signal);
+      if (coll.length === before) {
+        if (++stuck >= 3) return { complete: false, stuck: true, batches }; // WhatsApp gives nothing more
+      } else stuck = 0;
+    }
+  }
 
   // ---------- CSV ----------
   // Spreadsheet apps run cells that start with = + - @ (also tab / CR) as formulas → prefix '.
@@ -299,5 +348,5 @@
     return n.includes('(+') ? n : `${n} (+${code})`;
   }
 
-  wab.exp = { toCsv, toXlsx, toVcf, saveFile, stamp, dateTime, pace, checkCancel, callingCode, countryLabel, _crc32: crc32 };
+  wab.exp = { toCsv, toXlsx, toVcf, saveFile, stamp, dateTime, pace, checkCancel, loadHistory, callingCode, countryLabel, _crc32: crc32 };
 })();

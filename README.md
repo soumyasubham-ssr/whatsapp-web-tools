@@ -28,7 +28,7 @@ WhatsApp Web is great for typing, but it leaves out things many people want: con
 ### 🔒 Privacy
 | Feature | What it does |
 |---|---|
-| **Hold read receipts** | Read messages, play voice notes and view statuses without sending blue ticks. A **Mark as read** button sends them when you choose. Optional confirmation, and a marker on chats with held receipts. |
+| **Hold read receipts** | Read messages, play voice notes and view statuses without sending blue ticks. A **Mark as read** button (double tick with a count, in the chat header) sends them when you choose. Optional confirmation, and a marker on chats with held receipts. |
 | **Auto-send on reply** | Replying in a chat sends that chat's held receipts, since a reply means you've read it. |
 | **Hide "online"** | WhatsApp stops announcing you as online. |
 | **Hide "typing…"** | Contacts don't see "typing…" or "recording audio…". |
@@ -41,7 +41,10 @@ WhatsApp Web is great for typing, but it leaves out things many people want: con
 | **Device of each message** | A small label shows whether a message came from Android, iPhone or Web/Desktop. |
 | **Status download** | A download button in the status viewer. |
 | **Group badge** | A small group icon on every group's photo, so groups stand out. |
-| **Archived button** | Archived moves to an icon next to *New chat*, with an unread count. |
+| **New side bar** | Chats · Archive · Communities · Calls · Status · Channels, then Meta AI and Editor. |
+| **Archive with search** | An Archive button in the side bar (with an unread count) opens your archived chats with their own search bar. |
+| **Meta AI side panel** | Meta AI opens on the right as its own chat, while the chat you have open stays open. |
+| **Statistics** | A Statistics button under the tools button opens a full-width page of counts, tables and charts about your chats, contacts, groups, messages and activity (with an hour × weekday heatmap), filtered by time. A **Full scan** loads older messages in the background while you keep using WhatsApp. |
 | **Resizable chat list** | Drag the edge of the chat list to make it wider or narrower. |
 
 ### 📨 Forwarding
@@ -51,6 +54,17 @@ WhatsApp Web is great for typing, but it leaves out things many people want: con
 | **Your Lists in one click** | Your WhatsApp Lists appear under the search box. One click ticks every chat in a list. The chat you're forwarding from is skipped. |
 
 <img src="docs/screenshots/forward.png" alt="List chips in the forward dialog" width="100%">
+
+### ✍️ Editor
+| Feature | What it does |
+|---|---|
+| **Text styles** | Bold, italic, strikethrough, monospace, code and quotes in **WhatsApp's own formatting** (default), or Unicode Sans / Serif styles, plus 20+ Unicode fonts (Script, Fraktur, Double-struck, Bubble, Small caps…). |
+| **Lists, symbols, emoji** | 20+ list styles and emoji lists, a symbol / emoji / currency / kaomoji picker, and "type `:` for emoji". |
+| **Smart Paste** | Keeps bold, italic and lists when pasting from Google Docs, Word, Notion or Markdown. |
+| **Drafts** | Save drafts with folders, tags and a Ready status; search and filter them. |
+| **Previews** | See the text as a WhatsApp message, a LinkedIn post (with the “…more” cut and a hook check), or on X, Threads and Facebook. |
+| **Send** | Put the text in the open chat's message box, or send it to chosen chats **one at a time, 1–4 seconds apart**, with progress and Cancel. |
+| **LinkedIn** | On linkedin.com: a styles toolbar, a live feed preview, a comment preview, saving posts, and insights on your own posts. Saved posts and insights show in the Editor's Library. |
 
 ### 🙈 Privacy blur
 | Feature | What it does |
@@ -77,7 +91,7 @@ WhatsApp Web is great for typing, but it leaves out things many people want: con
 
 ## Install
 
-1. Download **`whatsapp-web-tools-v1.0.0.zip`** from the [latest release](https://github.com/soumyasubham-ssr/whatsapp-web-tools/releases/latest) and unzip it.
+1. Download **`whatsapp-web-tools-v1.2.1.zip`** from the [latest release](https://github.com/soumyasubham-ssr/whatsapp-web-tools/releases/latest) and unzip it.
 2. Open `chrome://extensions` and switch on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped `whatsapp-web-tools` folder.
 4. Open (or reload) [web.whatsapp.com](https://web.whatsapp.com).
@@ -92,14 +106,16 @@ Works in Chrome 111+ and other Chromium browsers (Edge, Brave, Opera).
 ## Privacy
 
 - **Everything stays in your browser.** No servers, no analytics, no accounts. The extension makes no network requests of its own.
-- **One permission:** `storage`, to remember your settings. It runs only on `web.whatsapp.com`.
+- **One permission:** `storage`, to remember your settings. It runs only on `web.whatsapp.com` and, for the Editor's LinkedIn features, `www.linkedin.com` (Chrome asks you to allow that when you update).
+- LinkedIn saved posts and post numbers are kept in your browser only, with **Clear** buttons in the Editor tab.
 - Kept deleted messages and media are stored in your browser only (capped, with a **Clear** button), and so are exported files.
+- Statistics are worked out on your computer. A full scan saves only totals per day (no message text), in your browser, with a **Clear** button.
 - Every feature is a switch, and the more invasive ones are **off by default**.
 
 ## Good to know
 
 - WhatsApp Web Tools is an independent project. It is **not affiliated with, endorsed by or connected to WhatsApp or Meta**. "WhatsApp" is a trademark of its owner.
-- Some features change how the WhatsApp client behaves (receipts, presence, deleted and view-once messages, forwarding limits). That may be against **WhatsApp's Terms of Service** and could put your account at risk. Forwarding to more chats is paced on purpose, but **use it responsibly and at your own risk**.
+- Some features change how the WhatsApp client behaves (receipts, presence, deleted and view-once messages, forwarding limits). That may be against **WhatsApp's Terms of Service** and could put your account at risk. Forwarding to more chats and sending Editor text to many chats are paced on purpose, but **use them responsibly and at your own risk**.
 - WhatsApp changes its web app often. When it does, a feature that can't find what it needs **turns itself off and shows "Not available"** in the panel, and WhatsApp keeps working normally.
 
 ## How it works
@@ -114,7 +130,7 @@ extension/
 ├── page/                     features that work inside WhatsApp's own code (MAIN world)
 │   ├── bridge.js             settings and actions bridge
 │   ├── wa.js                 one access layer to WhatsApp's internals; every hook fails open
-│   └── read-receipts.js, deleted.js, forward.js, export-*.js, …
+│   └── read-receipts.js, deleted.js, forward.js, export-*.js, stats*.js, …
 └── icons/
 ```
 

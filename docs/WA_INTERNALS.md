@@ -139,6 +139,21 @@ Checked live 2026-11-19 (counts, types and field names only; no message text was
 
 Hook point: `HOOK_POINTS.loadEarlierMsgs` in `page/wa.js` (media: `mediaDownload`). F12 (`page/deleted.js`) called the downloader without `mimetype` and `downloadQpl` and so always failed; fixed in [BUG-008](tasks/BUG-008-deleted-media-download-fails.md).
 
+### F30: stats (TASK-027) — read-only
+
+Checked live 2026-11-21 on the owner's account (counts and field names only; no names or message text read out).
+
+| Hook point | What it is | Confidence |
+|---|---|---|
+| `WAWebCollections.Chat` | 450 chats: `lid` 336, `g.us` 110, `broadcast` 2 (one is `status@broadcast`), `c.us` 2. `archive`, `pin`, `unreadCount` (>0 on 197), `mute.expiration` (`-1` = always, 3 chats; also a `muteExpiration` attribute), `labels`, `isReadOnly` (7 = groups you left). `isNewsletter` / `isBroadcast` are undefined → kind is taken from `id.server`. | verified live |
+| Loaded messages | `chat.msgs` holds **only 1 message for 337 of 450 chats** (0 for 35, 2–50 for 78); 924 messages in `Msg` in total → quick stats are thin and the full scan matters. | verified live |
+| Message types seen | chat, image, video, document, sticker, location, vcard, poll_creation, revoked, **call_log (189)**, album, interactive, rich_response, gp2, notification_template, e2e_notification, newsletter_notification, biz_content_placeholder, group-history, ciphertext, unknown. **Status updates are in `Msg` too** (`id.remote` = `status@broadcast`, 94). F30 leaves out system types and status, and counts `call_log` as calls. Flags: `isForwarded`, `latestEditMsgKey` (edited), `isViewOnce`, `size`. | verified live |
+| `WAWebCollections.Contact` | 6,358 models (3,101 `c.us`, 3,142 `lid`); `isBusiness` (1,022), `isContactBlocked`, `phoneNumber` on `lid` contacts; `getIsMyContact` → 1,247 saved. Merge `@lid` with `@c.us` by `phoneNumber`. | verified live |
+| `WAWebCollections.Blocklist` | Collection of blocked contacts (`length` 1). | verified live |
+| `groupMetadata` | `participants` (one group still empty after load), `isParentGroup` (5 communities), `parentGroup` (44 sub-groups), `announce` (31), `creation`; your admin state = your participant (`getMaybeMeLidUser` / `getMaybeMePnUser` `.user`) with `isAdmin` / `isSuperAdmin` (64). | verified live |
+| Full scan | Uses `WAWebChatLoadMessages.loadEarlierMsgs` through the shared `wab.exp.loadHistory` (F19 checked it sends no receipts or presence). The scan itself was **not run on the owner's account** (mock only). | mock |
+| Layout | See PROJECT.md landmarks ("Main row and the Stats view"). | verified live |
+
 ### F23: forward to more chats (TASK-024)
 
 Checked live 2026-11-19 (WhatsApp 2.3000.x) by reading the loaded code and opening the forward dialog on the owner's "Message yourself" chat. Chats were only ticked; nothing was sent.
@@ -178,6 +193,12 @@ Code: `page/forward-lists.js` (`SEL`, `LIST_TYPES`).
 | Open chat | `WAWebCollections.Chat.getActive()` → chat model or `null`; exposed as `wa.getActiveChat()`. | verified live (`null` with no chat open) |
 | New messages | `WAWebCollections.Msg.on('add', msg)` and filter `msg.isNewMsg` (skips history loading); exposed as `wa.onNewMessage(cb)`. | registered live; firing not yet observed (no messages arrived during the test) |
 | "I just sent a message" (F8) | `onNewMessage` with `msg.id.fromMe === true`; used by `page/auto-receipts.js` (TASK-009). Also fires for sends from your phone. | inferred; mock-tested |
+| Open a chat (F25 Archive view) | `WAWebCmd.Cmd.openChatBottom({ chat })` (also `openChatAt({ chat, msgContext })`). | function verified live 2026-11-20; call mock-tested |
+| Meta AI (F26) | The chat `13135550002@c.us` in `WAWebCollections.Chat` (title "Meta AI"); WhatsApp's Meta AI rail button just opens it in `#main`. Its messages are `chat.msgs`; a `notification_template` message holds the AI notice. The chat has `aiThreads` attributes (Meta AI threads) — replies inside threads may not appear in `chat.msgs`; check if the panel misses replies. | chat and click verified live 2026-11-20; sending from our panel works (owner's test). **Replies are `type: 'rich_response'` with an empty `body`**: text is in `unifiedResponse.sections[].view_model.primitive.text` (Markdown, `GenAIMarkdownTextUXPrimitive`), fallback `richResponse.fragments[] = { type:'Text', text }`; replies stream as edits of the same message (`botEditType`, `latestEditMsgKey`). Verified live 2026-11-20. |
+| Send text (F26, F28) | `WAWebSendTextMsgChatAction.sendTextMsgToChat(chat, text, opts)` (3 args; F23 wraps it but passes calls through outside a forward). Module also exports `addAndSendTextMsg`, `createTextMsgData`. | function verified live 2026-11-20; real sends **not tested** (mock only) |
+| Message actions (F26 Meta AI menu, live 2026-11-20) | React: `WAWebSendReactionMsgAction.sendReactionToMsg(msg, emoji)`. Star: `WAWebCmd.Cmd.sendStarMsgs(chat, [msg])` / `sendUnstarMsgs`. Delete for me: `Cmd.sendDeleteMsgs(chat, { type:'message', list:[msg] }, false, null, null)` (as `WAWebKeepInChatActions` does). Reply: `sendTextMsgToChat(chat, text, { quotedMsg: msg })`. Bot feedback: `WAWebSendBotFeedbackAction.sendBotFeedback(msg, WAWebBotTypes.BotFeedbackKind.POSITIVE)`; "Bad response" opens `WAWebBotFeedbackModal.react` with `{ msg, onSubmit(kind) }` through `WAWebModalManager.ModalManager.open(React.createElement(…))` — the same calls as `WAWebMessageWrapper.react`. Toasts: `WAWebToastManager.ToastManager.open(<WAWebToast.react Toast msg>)`. | read from WhatsApp's code live; star/delete/react/feedback **not run on real messages** (mock only) |
+| Icons | `WDSIcon<Name>.react` modules (~330), e.g. `IcFormatBold`, `IcCode`, `IcFormatListNumbered`, `IcMood`, `IcReply`, `IcThumbUp`, `IcStarRateFilled`. Calling the export returns a React element tree with `svg.viewBox` and `path.d` (some use the Material 960 box `0 -960 960 960`). | verified live 2026-11-20 |
+| Profile pictures (F25) | `WAWebCollections.ProfilePicThumb.get(id)` → `eurl` / `previewEurl`; often missing until WhatsApp loads them. | verified live 2026-11-20 |
 
 ## 3. Timing
 

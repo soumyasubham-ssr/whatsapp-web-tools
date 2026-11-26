@@ -150,3 +150,13 @@ html.wab-idle #wab-idle-shield {
 #wab-toast.wab-toast-show { opacity: 1; transform: translate(-50%, 0); }
 body.dark #wab-toast { background: #e9edef; color: #111b21; }
 @media (prefers-reduced-motion: reduce) { #wab-toast { transition: none; } }
+
+/* TASK-026: our Archive view (F25) and Meta AI panel (F26) follow the same switches */
+html.wab-blur-previews:not(.wab-blur-apphover:hover) #wab-archive .wab-ar-row:not(:hover, :focus-within) .wab-ar-prev { filter: blur(var(--wab-blur-previews, 6px)); }
+html.wab-blur-names:not(.wab-blur-apphover:hover) #wab-archive .wab-ar-row:not(:hover, :focus-within) .wab-ar-name { filter: blur(var(--wab-blur-names, 6px)); }
+html.wab-blur-avatars:not(.wab-blur-apphover:hover) #wab-archive .wab-ar-row:not(:hover, :focus-within) .wab-ar-av { filter: blur(var(--wab-blur-avatars, 6px)); }
+html.wab-blur-messages:not(.wab-blur-apphover:hover) #wab-rpanel .wab-mai-msg:not(:hover) .wab-mai-bubble { filter: blur(var(--wab-blur-messages, 8px)); }
+
+/* ---- F30 Stats (TASK-027): names and photos in Stats tables and bar lists ---- */
+html.wab-blur-names:not(.wab-blur-apphover:hover) #wab-stats :is(tr, .wab-st-bar, .wab-st-line):not(:hover, :focus-within) .wab-st-name { filter: blur(var(--wab-blur-names, 6px)); }
+html.wab-blur-avatars:not(.wab-blur-apphover:hover) #wab-stats tr:not(:hover, :focus-within) .wab-st-av { filter: blur(var(--wab-blur-avatars, 6px)); }

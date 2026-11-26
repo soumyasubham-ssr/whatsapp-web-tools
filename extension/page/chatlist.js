@@ -1,8 +1,7 @@
 /* WhatsApp Web Tools — chat list extras (MAIN world), TASK-023
  *
  *  F21 groupBadge     — a small group icon on the bottom-right of every group's photo.
- *  F22 archivedButton — "Archived" as an icon button left of "New chat", with the
- *                       unread count; WhatsApp's own Archived row is hidden.
+ *  (F22, the header Archived button, was replaced by F25 in page/rail.js — TASK-026.)
  *
  * MAIN world because the chat behind an avatar is only known from WhatsApp's
  * React props (fiber `__reactFiber$…` → memoizedProps.contact / chat / id …),
@@ -195,105 +194,12 @@
     }
   }
 
-  // ======================= F22 archived button =======================
-  let archItem = null; // our wrapper, a copy of the Menu button's wrapper
-  let archBtn = null;
-  let archCount = null;
-
-  /** The child of the header button group that holds `btn`. */
-  function groupChild(btn, group) {
-    let e = btn;
-    while (e && e.parentElement !== group) e = e.parentElement;
-    return e;
-  }
-  function buildArchItem(menuItem) {
-    archItem = menuItem.cloneNode(true); // same classes → same size, hover and focus as WhatsApp's buttons
-    archItem.id = 'wab-arch-item';
-    archBtn = archItem.querySelector('button');
-    for (const a of ['aria-haspopup', 'aria-expanded', 'data-tab', 'aria-pressed']) archBtn.removeAttribute(a);
-    archBtn.setAttribute('aria-label', 'Archived');
-    archBtn.title = 'Archived';
-    archBtn.type = 'button';
-    archBtn.classList.add('wab-arch-btn');
-    const svg = archBtn.querySelector('svg');
-    const glyph = archiveGlyph || FALLBACK_ARCHIVE;
-    const icon = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${glyph}</svg>`;
-    if (svg) svg.outerHTML = icon;
-    else archBtn.insertAdjacentHTML('beforeend', icon);
-    archCount = document.createElement('span');
-    archCount.className = 'wab-arch-count';
-    archCount.hidden = true;
-    archBtn.appendChild(archCount);
-    archBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const row = document.querySelector(SEL.archivedRow);
-      if (row) row.click(); // WhatsApp opens its own Archived view
-    });
-  }
-  function unreadArchived(row) {
-    if (Chat) {
-      try {
-        return Chat.getModelsArray().filter((c) => c && c.archive && c.unreadCount !== 0).length;
-      } catch {
-        /* fall back to the row */
-      }
-    }
-    const span = row && [...row.querySelectorAll('span')].find((s) => !s.children.length && /^\d+$/.test(s.textContent.trim()));
-    return span ? Number(span.textContent.trim()) : 0;
-  }
-  function removeArch() {
-    document.documentElement.classList.remove('wab-arch-on');
-    if (archItem && archItem.isConnected) archItem.remove();
-  }
-  function renderArchived() {
-    const side = document.querySelector(SEL.side);
-    if (!on('archivedButton') || !side) return removeArch();
-    const nc = document.querySelector(SEL.newChat);
-    // Menu of the SAME header: other views (Calls…) have their own header with a Menu
-    // button earlier in the page; using that one put our button in WhatsApp's main
-    // layout row and pushed the chat list out from under the Calls view (BUG-010)
-    const ncHeader = nc && nc.closest('header');
-    const menu = ncHeader && ncHeader.querySelector(SEL.menuInHeader);
-    const row = document.querySelector(SEL.archivedRow);
-    if (!nc || !menu) {
-      removeArch();
-      return report('archivedButton', false, 'The "New chat" button was not found');
-    }
-    // the header button group: nearest ancestor holding both Menu and New chat, inside the header
-    let group = nc.parentElement;
-    while (group && group !== ncHeader && !group.contains(menu)) group = group.parentElement;
-    const ncItem = group && groupChild(nc, group);
-    const menuItem = group && groupChild(menu, group);
-    if (!ncItem || !menuItem || ncItem === menuItem) {
-      removeArch();
-      return report('archivedButton', false, 'The chat list header has changed');
-    }
-    report('archivedButton', true);
-    if (!archiveGlyph) archiveGlyph = pageIcon(SVG_TITLE.archive);
-    if (!archItem) buildArchItem(menuItem);
-    if (archItem.parentElement !== group || archItem.nextElementSibling !== ncItem) group.insertBefore(archItem, ncItem);
-    // no archived chats → WhatsApp has no row; no button either
-    archItem.hidden = !row;
-    document.documentElement.classList.toggle('wab-arch-on', !!row);
-    const n = row ? unreadArchived(row) : 0;
-    archCount.hidden = !n;
-    archCount.textContent = n > 99 ? '99+' : String(n);
-    archBtn.setAttribute('aria-label', n ? `Archived, ${n} unread` : 'Archived');
-    archBtn.title = n ? `Archived (${n} unread)` : 'Archived';
-  }
-
   // ---------- loop ----------
   let scheduled = false;
   let last = 0;
   function run() {
     scheduled = false;
     last = performance.now();
-    try {
-      renderArchived();
-    } catch (err) {
-      console.warn('[wab] archived button failed', err);
-    }
     try {
       renderBadges();
     } catch (err) {
@@ -311,7 +217,7 @@
     wab.onSettings && wab.onSettings(schedule);
     new MutationObserver((muts) => {
       // ignore our own badge/button changes
-      if (muts.every((m) => (m.target.closest && m.target.closest('.wab-gb, #wab-arch-item')) || [...m.addedNodes].every((n) => n.classList && (n.classList.contains('wab-gb') || n.id === 'wab-arch-item')) && m.removedNodes.length === 0)) return;
+      if (muts.every((m) => (m.target.closest && m.target.closest('.wab-gb')) || [...m.addedNodes].every((n) => n.classList && n.classList.contains('wab-gb')) && m.removedNodes.length === 0)) return;
       schedule();
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     schedule();
@@ -333,5 +239,5 @@
   } else if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start);
 
-  wab.chatlist = { chatIdOf, renderBadges, renderArchived }; // for tests / debugging
+  wab.chatlist = { chatIdOf, renderBadges }; // for tests / debugging
 })();

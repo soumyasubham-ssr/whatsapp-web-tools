@@ -410,39 +410,16 @@ video.md{display:block;max-width:100%;width:300px;border-radius:6px;margin:2px 0
   }
 
   // ---------- loading history ----------
-  async function loadHistory(chat, fromMs, gap, signal, progress) {
-    const coll = chat.msgs;
-    let stuck = 0;
-    let last = 0;
-    let batches = 0;
-    for (;;) {
-      const arr = coll.getModelsArray();
-      const oldest = arr.length ? (Number(arr[0].t) || 0) * 1000 : NaN;
-      progress(0, 0, `Loaded ${arr.length.toLocaleString()} message${arr.length === 1 ? '' : 's'} (back to ${shortDay(oldest)})`);
-      const st = coll.msgLoadState;
-      if (st && st.noEarlierMsgs) return { complete: true, batches };
-      if (fromMs && Number.isFinite(oldest) && oldest < fromMs) return { complete: false, batches };
-      const wait = last + gap - Date.now();
-      await wab.exp.pace(signal, wait > 0 ? wait : 0);
-      const before = coll.length;
-      let timer;
-      try {
-        await Promise.race([
-          Promise.resolve(S.loadEarlier({ chat, msgCollection: coll })),
-          new Promise((resolve) => (timer = setTimeout(resolve, LOAD_TIMEOUT))),
-        ]);
-      } catch (err) {
-        console.warn('[wab] loading earlier messages failed', err);
-      } finally {
-        clearTimeout(timer);
-      }
-      last = Date.now();
-      batches++;
-      wab.exp.checkCancel(signal);
-      if (coll.length === before) {
-        if (++stuck >= 3) return { complete: false, stuck: true, batches }; // WhatsApp gives nothing more
-      } else stuck = 0;
-    }
+  function loadHistory(chat, fromMs, gap, signal, progress) {
+    return wab.exp.loadHistory(chat, {
+      loadEarlier: S.loadEarlier,
+      fromMs,
+      gap,
+      signal,
+      timeout: LOAD_TIMEOUT,
+      onBatch: (arr, oldest) =>
+        progress(0, 0, `Loaded ${arr.length.toLocaleString()} message${arr.length === 1 ? '' : 's'} (back to ${shortDay(oldest)})`),
+    });
   }
 
   function parseDay(v, end) {

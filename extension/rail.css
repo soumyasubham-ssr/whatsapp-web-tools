@@ -1,0 +1,292 @@
+/* WhatsApp Web Tools — F25 rail order + Archive view (TASK-026), page/rail.js */
+
+/* ---------- our rail buttons (match WhatsApp's 40px round rail buttons) ---------- */
+.wab-rail-item {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  margin: 0 auto;
+}
+.wab-rail-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+body.dark .wab-rail-btn { color: rgba(255, 255, 255, 0.6); }
+.wab-rail-btn:hover { background: rgba(11, 20, 26, 0.08); }
+body.dark .wab-rail-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.wab-rail-item.wab-on .wab-rail-btn { background: rgba(11, 20, 26, 0.12); color: #111b21; }
+body.dark .wab-rail-item.wab-on .wab-rail-btn { background: rgba(255, 255, 255, 0.15); color: #fafafa; }
+.wab-rail-btn:focus-visible { outline: 2px solid #00a884; outline-offset: 2px; }
+/* WhatsApp's Meta AI button while our Meta AI panel is open */
+.wab-rail-pressed button[data-navbar-item] { background: rgba(11, 20, 26, 0.12) !important; border-radius: 9999px; }
+body.dark .wab-rail-pressed button[data-navbar-item] { background: rgba(255, 255, 255, 0.15) !important; }
+
+.wab-rail-count {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #1daa61;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+body.dark .wab-rail-count { background: #21c063; color: #111b21; }
+.wab-rail-count[hidden] { display: none; }
+
+.wab-rail-divider {
+  width: 24px;
+  height: 0;
+  margin: 6px auto;
+  border-top: 2px solid rgba(11, 20, 26, 0.12);
+}
+body.dark .wab-rail-divider { border-top-color: rgba(255, 255, 255, 0.15); }
+
+/* WhatsApp's own Archived row is replaced by the rail button */
+html.wab-arch-on [data-testid="chatlist-panel-archived-button"] { display: none !important; }
+
+/* ---------- Archive view (inside the chat list column) ---------- */
+#wab-archive {
+  --wab-bg: #ffffff;
+  --wab-fg: #0a0a0a;
+  --wab-muted: rgba(0, 0, 0, 0.6);
+  --wab-border: rgba(0, 0, 0, 0.08);
+  --wab-hover: rgba(0, 0, 0, 0.05);
+  --wab-active: rgba(0, 0, 0, 0.08);
+  --wab-search: #f6f5f4;
+  --wab-accent: #1daa61;
+  --wab-accent-fg: #ffffff;
+  --wab-av-bg: #dfe5e7;
+  --wab-av-fg: #ffffff;
+  --wab-menu: #ffffff;
+
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--wab-bg);
+  color: var(--wab-fg);
+  font-family: inherit;
+  font-size: 14px;
+}
+body.dark #wab-archive {
+  --wab-bg: #161717;
+  --wab-fg: #fafafa;
+  --wab-muted: rgba(255, 255, 255, 0.6);
+  --wab-border: rgba(255, 255, 255, 0.1);
+  --wab-hover: rgba(255, 255, 255, 0.06);
+  --wab-active: rgba(255, 255, 255, 0.1);
+  --wab-search: rgba(255, 255, 255, 0.1);
+  --wab-accent: #21c063;
+  --wab-accent-fg: #0a0a0a;
+  --wab-av-bg: #3b4a54;
+  --wab-av-fg: #8696a0;
+  --wab-menu: #1d1f1f;
+}
+#wab-archive[hidden] { display: none; }
+#wab-archive:focus { outline: none; }
+#wab-archive *, #wab-archive *::before, #wab-archive *::after { box-sizing: border-box; }
+#wab-archive [hidden] { display: none !important; }
+
+/* layout copied from WhatsApp's own chat list column (2026 UI): 64px header, 40px pill search
+   inset ~18px, 72px rows with a 49px photo, 17px names, 14px previews, green unread badge */
+.wab-ar-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 20px;
+}
+.wab-ar-title { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; }
+
+.wab-ar-search { flex: 0 0 auto; padding: 2px 18px 10px; }
+.wab-ar-sbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border-radius: 9999px;
+  background: var(--wab-search);
+  color: var(--wab-muted);
+  cursor: text;
+}
+.wab-ar-sbox:focus-within { color: var(--wab-fg); }
+.wab-ar-sicon { display: flex; }
+.wab-ar-sicon .wab-ico, .wab-ar-sicon svg { display: flex; width: 20px; height: 20px; }
+.wab-ar-sbox input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--wab-fg);
+  font: inherit;
+  font-size: 15px;
+}
+.wab-ar-sbox input::-webkit-search-cancel-button { display: none; }
+.wab-ar-sbox input::placeholder { color: var(--wab-muted); }
+.wab-ar-sclear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wab-muted);
+  cursor: pointer;
+}
+.wab-ar-sclear:hover { background: var(--wab-hover); }
+
+.wab-ar-list { flex: 1 1 auto; overflow-y: auto; padding: 0 8px 8px; scrollbar-width: thin; scrollbar-color: rgba(127, 127, 127, 0.35) transparent; }
+.wab-ar-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  height: 72px;
+  padding: 0 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  outline: none;
+}
+.wab-ar-row:hover { background: var(--wab-hover); }
+.wab-ar-row:focus-visible { box-shadow: inset 0 0 0 2px var(--wab-accent); }
+.wab-ar-row.wab-ar-active { background: var(--wab-active); }
+.wab-ar-av { position: relative; flex: 0 0 49px; width: 49px; height: 49px; }
+.wab-ar-av img, .wab-ar-av svg { display: block; width: 49px; height: 49px; border-radius: 50%; object-fit: cover; }
+.wab-ar-gb {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--wab-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2354656f'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Cpath d='M2.5 18.5c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5v1h-13z'/%3E%3Ccircle cx='16.5' cy='8.5' r='2.6'/%3E%3Cpath d='M16 13.1c3.2.1 5.5 2 5.5 5v1.4H17v-1c0-2-.8-3.9-2.3-5.1.4-.2.9-.3 1.3-.3z'/%3E%3C/svg%3E") center / 72% no-repeat;
+  box-shadow: 0 0 0 2px var(--wab-bg);
+}
+.wab-ar-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.wab-ar-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.wab-ar-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 17px;
+  line-height: 21px;
+  color: var(--wab-fg);
+}
+.wab-ar-time { flex: 0 0 auto; font-size: 12px; line-height: 14px; color: var(--wab-muted); }
+.wab-ar-has-unread .wab-ar-time { color: var(--wab-accent); }
+.wab-ar-prev {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--wab-muted);
+}
+.wab-ar-icons { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; color: var(--wab-muted); }
+.wab-ar-unread {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--wab-accent);
+  color: var(--wab-accent-fg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+.wab-ar-dot { min-width: 12px; width: 12px; height: 12px; padding: 0; }
+.wab-ar-empty { margin: 32px 24px; text-align: center; color: var(--wab-muted); font-size: 14px; }
+.wab-rail-btn .wab-ico { display: flex; }
+
+
+/* Archive open: WhatsApp still marks Chats as selected; rail.js tags the elements that paint
+   that selection (not the unread badge) with .wab-unsel */
+.wab-unsel, .wab-unsel::before, .wab-unsel::after { background-color: transparent !important; background-image: none !important; box-shadow: none !important; }
+
+/* chevron on hover + row menu, like WhatsApp's chat list */
+.wab-ar-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wab-muted);
+  overflow: hidden;
+  cursor: pointer;
+  transition: width 0.12s;
+}
+.wab-ar-row:hover .wab-ar-more, .wab-ar-row:focus-within .wab-ar-more { width: 20px; }
+.wab-ar-more .wab-ico { display: flex; }
+.wab-ar-menu {
+  position: absolute;
+  z-index: 5;
+  min-width: 220px;
+  padding: 8px 0;
+  border-radius: 16px;
+  background: var(--wab-menu);
+  box-shadow: 0 2px 5px rgba(11, 20, 26, 0.26), 0 2px 10px rgba(11, 20, 26, 0.16);
+}
+.wab-ar-menu[hidden] { display: none; }
+.wab-ar-menu button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  background: transparent;
+  color: var(--wab-fg);
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.wab-ar-menu button > :first-child { flex: 0 0 20px; display: flex; color: var(--wab-muted); }
+.wab-ar-menu button svg { width: 20px; height: 20px; }
+.wab-ar-menu button:hover, .wab-ar-menu button:focus-visible { background: var(--wab-hover); outline: none; }
+.wab-ar-menu hr { margin: 6px 20px; border: 0; border-top: 1px solid var(--wab-border); }

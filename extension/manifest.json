@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WhatsApp Web Tools",
-  "version": "1.0.0",
-  "description": "Privacy tools, privacy blur, exports, forwarding to more chats, Lists in the forward dialog and more for WhatsApp Web.",
+  "version": "1.2.1",
+  "description": "Privacy tools, blur, exports, stats and charts, Archive with search, Meta AI side panel and a text Editor for WhatsApp Web (and LinkedIn).",
   "homepage_url": "https://github.com/soumyasubham-ssr/whatsapp-web-tools",
   "minimum_chrome_version": "111",
   "icons": {
@@ -14,7 +14,8 @@
     "storage"
   ],
   "host_permissions": [
-    "https://web.whatsapp.com/*"
+    "https://web.whatsapp.com/*",
+    "https://www.linkedin.com/*"
   ],
   "content_scripts": [
     {
@@ -24,6 +25,8 @@
       "js": [
         "page/bridge.js",
         "page/wa.js",
+        "shared/icons.js",
+        "page/wa-icons.js",
         "page/read-receipts.js",
         "page/auto-receipts.js",
         "page/presence.js",
@@ -36,6 +39,13 @@
         "page/export-group-members.js",
         "page/export-chat.js",
         "page/chatlist.js",
+        "page/rail.js",
+        "page/stats-charts.js",
+        "page/stats-data.js",
+        "page/stats.js",
+        "shared/waformat.js",
+        "page/meta-ai.js",
+        "page/editor-send.js",
         "page/forward.js",
         "page/forward-lists.js"
       ],
@@ -141,6 +151,46 @@
       ],
       "css": [
         "forward.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "shared/icons.js",
+        "rpanel.js",
+        "shared/waformat.js",
+        "editor/styles.js",
+        "editor/symbols.js",
+        "editor/previews.js",
+        "editor/li-library.js",
+        "editor/editor.js"
+      ],
+      "css": [
+        "rail.css",
+        "stats.css",
+        "rpanel.css",
+        "meta-ai.css",
+        "editor/editor.css",
+        "editor/previews.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.linkedin.com/*"
+      ],
+      "js": [
+        "editor/styles.js",
+        "editor/symbols.js",
+        "editor/previews.js",
+        "linkedin/li.js"
+      ],
+      "css": [
+        "editor/previews.css",
+        "linkedin/li.css"
       ],
       "run_at": "document_idle"
     }

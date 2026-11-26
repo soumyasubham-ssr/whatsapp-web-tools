@@ -1,0 +1,315 @@
+/* WhatsApp Web Tools — F26 Meta AI panel (TASK-026), page/meta-ai.js. Tokens from rpanel.css.
+ * Shapes follow WhatsApp's own chat (measured live 2026-11-20). */
+#wab-rpanel .wab-mai-stage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#wab-rpanel .wab-mai-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 6% 8px;
+}
+#wab-rpanel .wab-mai-msg { position: relative; display: flex; margin: 2px 0 8px; }
+#wab-rpanel .wab-mai-msg.wab-mai-has-rx { margin-bottom: 22px; }
+#wab-rpanel .wab-mai-out { justify-content: flex-end; }
+#wab-rpanel .wab-mai-bubble {
+  position: relative;
+  max-width: 85%;
+  min-width: 72px;
+  padding: 6px 7px 8px 9px;
+  border-radius: 7.5px;
+  border-top-left-radius: 0;
+  background: var(--wab-in);
+  color: var(--wab-fg);
+  font-size: 14.2px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+#wab-rpanel .wab-mai-out .wab-mai-bubble { background: var(--wab-out); border-top-left-radius: 7.5px; border-top-right-radius: 0; }
+/* bubble tails */
+#wab-rpanel .wab-mai-in .wab-mai-bubble::before,
+#wab-rpanel .wab-mai-out .wab-mai-bubble::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 13px;
+  background: inherit;
+}
+#wab-rpanel .wab-mai-in .wab-mai-bubble::before { left: -8px; clip-path: polygon(100% 0, 0 0, 100% 100%); border-top-left-radius: 2px; }
+#wab-rpanel .wab-mai-out .wab-mai-bubble::before { right: -8px; clip-path: polygon(0 0, 100% 0, 0 100%); border-top-right-radius: 2px; }
+#wab-rpanel .wab-mai-bubble ::selection { background: rgba(83, 189, 235, 0.45); }
+/* time sits after the text on the last line, like WhatsApp's own bubbles */
+#wab-rpanel .wab-mai-time {
+  float: right;
+  position: relative;
+  top: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 0 0 12px;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--wab-muted);
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* hover chevron (top right of the bubble), opens the message menu */
+#wab-rpanel .wab-mai-more {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 7px 0 14px;
+  background: linear-gradient(to left, var(--wab-in) 60%, transparent);
+  color: var(--wab-muted);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+#wab-rpanel .wab-mai-out .wab-mai-more { background: linear-gradient(to left, var(--wab-out) 60%, transparent); }
+#wab-rpanel .wab-mai-bubble:hover .wab-mai-more, #wab-rpanel .wab-mai-more:focus-visible { opacity: 1; }
+#wab-rpanel .wab-mai-quote {
+  display: flex;
+  flex-direction: column;
+  margin: -2px -4px 6px -6px;
+  padding: 6px 10px;
+  border-left: 4px solid #06cf9c;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 18px;
+}
+body.dark #wab-rpanel .wab-mai-quote { background: rgba(255, 255, 255, 0.06); }
+#wab-rpanel .wab-mai-quote strong { color: #06cf9c; font-weight: 500; }
+#wab-rpanel .wab-mai-quote span { color: var(--wab-muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+#wab-rpanel .wab-mai-rxbadge {
+  position: absolute;
+  left: 8px;
+  bottom: -18px;
+  padding: 1px 6px;
+  border-radius: 12px;
+  background: var(--wab-card);
+  box-shadow: 0 1px 2px rgba(11, 20, 26, 0.25);
+  font-size: 14px;
+  line-height: 20px;
+}
+#wab-rpanel .wab-mai-out .wab-mai-rxbadge { left: auto; right: 8px; }
+#wab-rpanel .wab-mai-media { color: var(--wab-muted); font-style: italic; }
+#wab-rpanel .wab-mai-sys {
+  max-width: 90%;
+  margin: 8px auto 12px;
+  padding: 5px 12px 6px;
+  border-radius: 7.5px;
+  background: var(--wab-card);
+  color: var(--wab-muted);
+  font-size: 12.5px;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+#wab-rpanel .wab-mai-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 28px 8px; text-align: center; color: var(--wab-muted); }
+#wab-rpanel .wab-mai-empty p { margin: 0 0 4px; }
+#wab-rpanel .wab-mai-ex {
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--wab-card);
+  color: var(--wab-fg);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+#wab-rpanel .wab-mai-ex:hover { background: var(--wab-hover); }
+#wab-rpanel .wab-mai-thinking {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6% 6px;
+  color: var(--wab-muted);
+  font-size: 12.5px;
+}
+#wab-rpanel .wab-mai-thinking span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wab-muted);
+  animation: wab-mai-dot 1.2s infinite ease-in-out;
+}
+#wab-rpanel .wab-mai-thinking span:nth-child(2) { animation-delay: 0.15s; }
+#wab-rpanel .wab-mai-thinking span:nth-child(3) { animation-delay: 0.3s; margin-right: 6px; }
+@keyframes wab-mai-dot { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+
+/* message menu: reaction tray + actions (WhatsApp's look) */
+#wab-rpanel .wab-mai-menu {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+  max-width: calc(100% - 16px);
+}
+#wab-rpanel .wab-mai-menu[hidden] { display: none; }
+#wab-rpanel .wab-mai-tray {
+  display: flex;
+  flex-wrap: nowrap;
+  align-self: flex-start;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 9999px;
+  background: var(--wab-menu);
+  box-shadow: var(--wab-shadow);
+}
+#wab-rpanel .wab-mai-tray-all { flex-wrap: wrap; width: 252px; border-radius: 16px; }
+#wab-rpanel .wab-mai-rx {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wab-muted);
+  font-size: 20px;
+  line-height: 32px;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+#wab-rpanel .wab-mai-rx:hover { transform: scale(1.18); background: var(--wab-hover); }
+#wab-rpanel .wab-mai-rx.on { background: var(--wab-active); }
+#wab-rpanel .wab-mai-rx-more { display: flex; align-items: center; justify-content: center; }
+#wab-rpanel .wab-mai-items {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  border-radius: 16px;
+  background: var(--wab-menu);
+  box-shadow: var(--wab-shadow);
+}
+#wab-rpanel .wab-mai-items button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  background: transparent;
+  color: var(--wab-fg);
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  cursor: pointer;
+}
+#wab-rpanel .wab-mai-items button .wab-ico { color: var(--wab-muted); display: flex; }
+#wab-rpanel .wab-mai-items button:hover, #wab-rpanel .wab-mai-items button:focus-visible { background: var(--wab-hover); outline: none; }
+#wab-rpanel .wab-mai-items hr { width: calc(100% - 40px); margin: 6px 20px; border: 0; border-top: 1px solid var(--wab-border); }
+
+/* delete dialog */
+#wab-rpanel .wab-mai-dialog {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+#wab-rpanel .wab-mai-dialog[hidden] { display: none; }
+#wab-rpanel .wab-mai-dlg { width: min(300px, 86%); padding: 22px 22px 16px; border-radius: 24px; background: var(--wab-menu); box-shadow: var(--wab-shadow); }
+#wab-rpanel .wab-mai-dlg p { margin: 0 0 20px; font-size: 16px; }
+#wab-rpanel .wab-mai-dlg-acts { display: flex; justify-content: flex-end; gap: 8px; }
+#wab-rpanel .wab-mai-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #0a0a0a;
+  color: #fafafa;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#wab-rpanel .wab-mai-toast[hidden] { display: none; }
+
+/* reply bar + composer (like WhatsApp's footer) */
+#wab-rpanel .wab-mai-reply {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 10px;
+  padding: 6px 6px 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--wab-input);
+}
+#wab-rpanel .wab-mai-reply[hidden] { display: none; }
+#wab-rpanel .wab-mai-reply-q {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border-left: 4px solid #06cf9c;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+}
+body.dark #wab-rpanel .wab-mai-reply-q { background: rgba(255, 255, 255, 0.06); }
+#wab-rpanel .wab-mai-reply-q strong { color: #06cf9c; font-weight: 500; }
+#wab-rpanel .wab-mai-reply-q span { color: var(--wab-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#wab-rpanel .wab-mai-compose {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 5px 10px 6px;
+  background: var(--wab-bg);
+}
+#wab-rpanel .wab-mai-reply:not([hidden]) + .wab-mai-compose { padding-top: 0; }
+#wab-rpanel .wab-mai-reply:not([hidden]) + .wab-mai-compose .wab-mai-box { border-top-left-radius: 0; border-top-right-radius: 0; }
+#wab-rpanel .wab-mai-box { flex: 1 1 auto; display: flex; border-radius: 26px; background: var(--wab-input); }
+#wab-rpanel .wab-mai-compose textarea {
+  flex: 1 1 auto;
+  min-height: 42px;
+  max-height: 140px;
+  padding: 11px 16px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--wab-fg);
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+}
+#wab-rpanel .wab-mai-compose textarea::placeholder { color: var(--wab-muted); }
+#wab-rpanel .wab-mai-send {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wab-accent);
+  color: var(--wab-accent-fg);
+  cursor: pointer;
+}
+#wab-rpanel .wab-mai-send:disabled { background: transparent; color: var(--wab-muted); cursor: default; }
+#wab-rpanel .wab-mai-note { margin: 0; padding: 0 14px 8px; background: var(--wab-bg); font-size: 11.5px; line-height: 15px; color: var(--wab-muted); text-align: center; }

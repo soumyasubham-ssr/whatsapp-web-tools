@@ -31,6 +31,8 @@
       icon: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/>' },
     { id: 'chats', title: 'Chats',
       icon: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>' },
+    { id: 'editor', title: 'Editor', // F27–F29 (TASK-026)
+      icon: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>' },
     { id: 'export', title: 'Export',
       icon: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>' },
     { id: 'about', title: 'About',
@@ -48,6 +50,9 @@
     { id: 'messages', tab: 'chats', title: 'Messages' },
     { id: 'forward', tab: 'chats', title: 'Forward' }, // F23 (TASK-024)
     { id: 'status', tab: 'chats', title: 'Status' },
+    { id: 'edGeneral', tab: 'editor', title: 'Editor' }, // F27/F28 (TASK-026)
+    { id: 'edStyles', tab: 'editor', title: 'Text styles' },
+    { id: 'edLinkedIn', tab: 'editor', title: 'LinkedIn' }, // F29
     { id: 'export', tab: 'export', title: 'Export' },
     { id: 'about', tab: 'about', title: 'About', custom: true }, // built by buildAbout(), not from SCHEMA
     { id: 'debug', tab: 'debug', title: 'Developer test' },
@@ -91,9 +96,26 @@
     { key: 'groupBadge', section: 'chatlist', type: 'bool', default: true,
       title: 'Group badge on photos',
       desc: "Adds a small group icon to the corner of every group's photo" },
-    { key: 'archivedButton', section: 'chatlist', type: 'bool', default: true,
-      title: 'Archived button in header',
-      desc: 'Moves Archived next to the New chat button and hides it from the chat list' },
+    // F25/F26 (TASK-026): page/rail.js, page/meta-ai.js — replaces F22 'archivedButton'
+    { key: 'railReorder', section: 'chatlist', type: 'bool', default: true,
+      title: 'Side bar order',
+      desc: 'Chats, Archive, Communities, Calls, Status, Channels, then Meta AI and Editor' },
+    { key: 'railArchive', section: 'chatlist', type: 'bool', default: true,
+      title: 'Archive in the side bar',
+      desc: 'Opens your archived chats with a search bar. Hides the Archived row from the chat list.' },
+    { key: 'metaAiPanel', section: 'chatlist', type: 'bool', default: true,
+      title: 'Meta AI in a side panel',
+      desc: 'Meta AI opens on the right as its own chat, next to the chat you have open' },
+    // F30 (TASK-027): page/stats-data.js, page/stats.js
+    { key: 'statsRail', section: 'chatlist', type: 'bool', default: true,
+      title: 'Statistics in the side bar',
+      desc: 'Charts and counts about your chats, contacts, groups and messages. Everything is worked out on this computer.' },
+    { key: 'statsScanSpeed', section: 'chatlist', type: 'enum', default: 'gentle', parent: 'statsRail',
+      options: [{ value: 'gentle', label: 'Gentle' }, { value: 'normal', label: 'Normal' }],
+      title: 'Full scan speed', desc: 'Gentle loads older messages more slowly and keeps WhatsApp smoother' },
+    { key: 'statsClearScan', section: 'chatlist', type: 'action', button: 'Clear', parent: 'statsRail',
+      confirm: 'Delete the saved full-scan results from this browser? Your messages are not touched.',
+      title: 'Clear saved scan results', desc: 'Saved totals only, never message text' },
     { key: 'restoreDeleted', section: 'messages', type: 'bool', default: false,
       title: 'Restore deleted messages',
       desc: 'Marks deleted messages in red' },
@@ -215,6 +237,48 @@
     { key: 'statusDownload', section: 'status', type: 'bool', default: true,
       title: 'Allow status downloading',
       desc: 'Adds a button to download statuses' },
+    // F27/F28 Editor (TASK-026): editor/editor.js, page/editor-send.js
+    { key: 'editorRail', section: 'edGeneral', type: 'bool', default: true,
+      title: 'Editor button in the side bar',
+      desc: 'Opens the Editor on the right. Sending to many chats uses Chats → Forward → Most chats per forward as its limit, one chat every 1–4 seconds.' },
+    { key: 'edSmartPaste', section: 'edGeneral', type: 'bool', default: true,
+      title: 'Smart Paste', desc: 'Keeps bold, italic and lists when pasting from Google Docs, Word, Notion and Markdown' },
+    { key: 'edMarkdown', section: 'edGeneral', type: 'bool', default: true,
+      title: 'Markdown as you type', desc: 'Converts **bold**, __underline__ and ~~strikethrough~~ as you type' },
+    { key: 'edColonEmoji', section: 'edGeneral', type: 'bool', default: true,
+      title: 'Type : for emoji', desc: 'Type a colon and a word to insert emoji, kaomoji and symbols' },
+    { key: 'edFontSize', section: 'edGeneral', type: 'number', default: 14, min: 12, max: 20, step: 1, unit: ' px',
+      title: 'Font size', desc: 'Text size in the Editor' },
+    ...[
+      ['edBold', 'Preferred bold', '*bold*', '𝗯𝗼𝗹𝗱', '𝐛𝐨𝐥𝐝'],
+      ['edItalic', 'Preferred italic', '_italic_', '𝘪𝘵𝘢𝘭𝘪𝘤', '𝑖𝑡𝑎𝑙𝑖𝑐'],
+      ['edBoldItalic', 'Preferred bold + italic', '*_both_*', '𝙗𝙤𝙩𝙝', '𝒃𝒐𝒕𝒉'],
+    ].map(([key, title, wa, sans, serif]) => ({
+      key, section: 'edStyles', type: 'enum', default: 'whatsapp', title,
+      desc: 'Used by the toolbar button and the keyboard shortcut. WhatsApp formatting stays searchable; on LinkedIn it falls back to Sans.',
+      options: [{ value: 'whatsapp', label: 'WhatsApp  ' + wa }, { value: 'sans', label: 'Sans  ' + sans }, { value: 'serif', label: 'Serif  ' + serif }],
+    })),
+    // F29 LinkedIn (TASK-026): linkedin/li.js runs on linkedin.com and reads these
+    { key: 'liToolbar', section: 'edLinkedIn', type: 'bool', default: true,
+      title: 'Toolbar on LinkedIn', desc: 'Styles toolbar when you select text in a post or comment' },
+    { key: 'liDockedToolbar', section: 'edLinkedIn', type: 'bool', default: false, parent: 'liToolbar',
+      title: 'Always show it in the post window', desc: 'Instead of the floating toolbar' },
+    { key: 'liPreview', section: 'edLinkedIn', type: 'bool', default: true,
+      title: 'Live feed preview', desc: 'A "Feed preview" button next to Post' },
+    { key: 'liFold', section: 'edLinkedIn', type: 'bool', default: true,
+      title: '“…more” cut in preview', desc: 'In an expanded preview, mark where the feed cuts the post' },
+    { key: 'liHook', section: 'edLinkedIn', type: 'bool', default: true,
+      title: 'Hook check', desc: 'Grade the first lines of your post under the preview' },
+    { key: 'liCommentPreview', section: 'edLinkedIn', type: 'bool', default: true,
+      title: 'Comment preview', desc: 'See your comment before you send it' },
+    { key: 'liSavePosts', section: 'edLinkedIn', type: 'bool', default: true,
+      title: 'Save posts', desc: 'A bookmark on each post. Saved posts are in Editor → Library.' },
+    { key: 'liInsights', section: 'edLinkedIn', type: 'bool', default: true,
+      title: 'Post insights', desc: 'Reads the numbers LinkedIn shows on your own posts (your activity page). Stored only in this browser.' },
+    { key: 'edClearSaved', section: 'edLinkedIn', type: 'action', button: 'Clear', confirm: 'Delete all saved LinkedIn posts from this browser?',
+      title: 'Clear saved posts', desc: '' },
+    { key: 'edClearInsights', section: 'edLinkedIn', type: 'action', button: 'Clear', confirm: 'Delete all collected post numbers?',
+      title: 'Clear post insights', desc: '' },
   ];
 
   // Test entries proving the slider and the action bridge (TASK-011 acceptance).
@@ -242,7 +306,7 @@
 
   const STORE_KEY = 'wabSettings';
   // keys other scripts may change with { type: 'set-setting', key, value } (TASK-017)
-  const SETTABLE = new Set(['privacyBlur']);
+  const SETTABLE = new Set(['privacyBlur', 'edColonEmoji']); // edColonEmoji: the Editor's "Turn off" link (TASK-026)
   const BY_KEY = new Map(SCHEMA.map((e) => [e.key, e]));
   const VALUE_ENTRIES = SCHEMA.filter((e) => e.type !== 'action');
   const DEFAULTS = Object.fromEntries(VALUE_ENTRIES.map((e) => [e.key, e.default]));
@@ -337,6 +401,7 @@
     post({ type: 'settings', settings: { ...settings }, hello });
   }
 
+  const LOCAL_ACTIONS = { edClearSaved: 'wabLiSaved', edClearInsights: 'wabLiInsights' };
   const actions = new Map(); // action key -> { requestId, running, done, total, text, result, ok }
   const byRequest = new Map(); // requestId -> action key
   let reqSeq = 0;
@@ -346,6 +411,16 @@
     if (st && st.running) return;
     const entry = BY_KEY.get(key);
     if (entry && entry.confirm && !window.confirm(entry.confirm)) return;
+    // actions on our own storage run here (TASK-026)
+    if (LOCAL_ACTIONS[key]) {
+      try {
+        chrome.storage.local.remove(LOCAL_ACTIONS[key]);
+        actions.set(key, { requestId: '', running: false, done: 0, total: 0, text: '', result: 'Cleared', ok: true });
+      } catch {
+        actions.set(key, { requestId: '', running: false, done: 0, total: 0, text: '', result: 'Failed', ok: false });
+      }
+      return render();
+    }
     const options = {};
     for (const e of SCHEMA) if (e.parent === key && e.type !== 'action') options[e.key] = settings[e.key];
     const requestId = 'wab-' + Date.now().toString(36) + '-' + ++reqSeq;
@@ -367,6 +442,17 @@
     const d = e.data;
     if (!d || d.source !== 'wab' || d.dir !== 'to-ext') return;
     if (d.type === 'get-settings') sendSettings();
+    else if (d.type === 'stats-local') {
+      // F30 Stats (TASK-027): counts of our own stored items, never their contents
+      try {
+        chrome.storage.local.get(['wabEditorDrafts', 'wabLiSaved'], (r) => {
+          const n = (v) => (Array.isArray(v) ? v.length : 0);
+          post({ type: 'stats-local', drafts: n(r && r.wabEditorDrafts), liSaved: n(r && r.wabLiSaved) });
+        });
+      } catch {
+        /* extension context gone: the page shows "—" */
+      }
+    }
     else if (d.type === 'set-setting') {
       // TASK-017: another of our scripts asks to change a value (e.g. Alt+X → privacyBlur).
       // Any script on the page can post this, so only listed keys and valid values are accepted.
@@ -578,7 +664,7 @@
     }
     if (focus) t.btn.focus({ preventScroll: true });
     // if the tab bar is stuck at the top, start the new tab at its top (no jump into the middle)
-    if (body && tabAnchor && body.scrollTop > tabAnchor.offsetTop) body.scrollTop = tabAnchor.offsetTop;
+    if (body && changed) body.scrollTop = 0;
     if (remember && changed) saveTab();
     if (about && t.id === 'about') about.done('');
   }
@@ -615,7 +701,7 @@
     tabBar = el('div', 'wab-tabs');
     tabBar.setAttribute('role', 'tablist');
     tabBar.setAttribute('aria-label', 'Settings categories');
-    body.appendChild(tabBar);
+    // the tab bar sits between the header and the scrolling body, so the scrollbar starts below it
     tabs.length = 0;
     for (const t of TABS) {
       const secs = SECTIONS.filter(
@@ -659,7 +745,7 @@
     });
     selectTab(currentTab, false, false);
 
-    panel.append(head, body);
+    panel.append(head, tabBar, body);
     // Keep WhatsApp's keyboard shortcuts away while focus is in the panel.
     panel.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -1120,6 +1206,8 @@
       if (!isOpen()) return;
       const b = e.target.closest && e.target.closest(WA.navButton);
       if (b && !b.closest('#wab-nav-item')) closePanel();
+      // our own rail buttons: Archive opens in the same column (TASK-026); Stats covers it (TASK-027)
+      else if (e.target.closest && e.target.closest('[data-wab-rail="archive"], [data-wab-rail="stats"]')) closePanel();
     },
     true
   );

@@ -151,7 +151,7 @@ body.dark #wab-panel {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 16px 24px; /* no top padding: the sticky tab bar must reach the very top */
+  padding: 20px 16px 24px; /* the tab bar is outside the scroll area (TASK-026 follow-up 3) */
   overscroll-behavior: contain;
 }
 
@@ -174,11 +174,11 @@ body.dark #wab-panel {
 /* tabs (TASK-022): sticky bar under the overview; icon above label, icon only when narrow */
 #wab-panel { container: wabpanel / inline-size; }
 .wab-tabs {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 2;
+  flex: 0 0 auto;
   display: flex;
-  margin: 0 -16px 20px;
+  margin: 0;
   padding: 0 8px;
   background: var(--wab-surface);
   border-bottom: 1px solid var(--wab-border);

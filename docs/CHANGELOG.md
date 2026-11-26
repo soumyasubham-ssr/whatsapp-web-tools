@@ -2,7 +2,107 @@
 
 Every notable change to code, docs or decisions, newest first. Each entry says the role that made it.
 
+## 2026-11-26
+
+- **Auditor** — Checked the docs against the code, manifest and git:
+  - **Code:** every file in `extension/` is loaded by `manifest.json`, none is missing, and every file is listed in PROJECT.md. No `console.log`, `debugger` or TODO leftovers. All scripts pass `node --check`. No code changes were needed.
+  - **README:** "Stats" → "Statistics"; the install step now names the v1.2.1 zip.
+  - **PROJECT.md:** Statistics naming, the resize handle hidden over Statistics, and four Decisions rows (Statistics name; no Chrome side panel; `ref/` deleted; release v1.2.1).
+  - **REQUIREMENTS.md and TASK-028:** the owner confirmed the chart hovers live.
+  - **Files:** `ref/` (third-party reference extensions, never in git) and the old v1.0.0 builds in `dist/` deleted on the owner's request. `.keys/` (CRX signing key) kept.
+  - **Git:** all work since v1.0.0 (TASK-026, TASK-027, TASK-028) committed and pushed to `main`; release **v1.2.1** published with a ZIP and a signed CRX.
+
+- **Coder** — TASK-028 follow-up 2 (owner confirmed the chart hovers now work):
+  - F1's resize line no longer shows over the Stats view (`resizer.css`, a CSS-only rule).
+  - The Stats window is now titled **Statistics**. Owner's follow-up: the rail button (tooltip, label, scan progress text) and the Tools switch ("Statistics in the side bar") renamed too.
+  - Mock-tested.
+
+- **Coder** — TASK-028 follow-up 1 (owner: "the hovers do not work on graphs and charts"):
+  - Stats chart tooltips are now found from the mouse position with SVG geometry, instead of waiting for pointer events on the chart marks. The live page most likely blocks those events on SVG.
+  - Mock-tested with SVG pointer events blocked: columns, donut, heatmap and tiles all show their values.
+  - Live re-test pending.
+
+- **Coder** — Built [TASK-028](tasks/TASK-028-ui-polish-markread-panel-stats.md), **version 1.2.1**:
+  - **Mark as read** is now a double-tick icon with a count in the chat header (before WhatsApp's icons), so it no longer covers the scroll-down button. Fallback: a pill centred above the message box. Current WhatsApp colours.
+  - **Meta AI / Editor panel** opens and closes by animating its width, so the conversation narrows and widens with it instead of jumping. The content renders before the animation starts.
+  - **Stats**: number tiles and donut legends now have tooltips with exact values and what is counted. Column tooltips list each series and the total; heatmap tooltips show the hour range. The hovered column or segment is highlighted.
+  - Changed files: `page/read-receipts.js`, `read-receipts.css`, `page/wa-icons.js`, `shared/icons.js`, `rpanel.js`, `rpanel.css`, `page/stats-charts.js`, `page/stats.js`, `stats.css`, `manifest.json`.
+  - Mock-tested only; live check pending.
+  - PROJECT.md (header button-row landmark, F3 placement), REQUIREMENTS.md and README updated.
+
+- **Tasker** — Wrote a task from the owner's Advisor chat:
+  - [TASK-028](tasks/TASK-028-ui-polish-markread-panel-stats.md) (target v1.2.1), three parts:
+    - A: "Mark as read" moves into the chat header as a double-tick icon with a count, because it covered WhatsApp's scroll-down button. The fallback is a centred pill. Current WhatsApp colours.
+    - B: the right panel (Meta AI, Editor) animates its width so the conversation moves with it, matching WhatsApp's Contact info drawer.
+    - C: Stats tooltips are checked live and fixed if broken. Every chart and number tile shows exact values on hover and focus.
+
+## 2026-11-21
+
+- **Coder** — Built [TASK-027](tasks/TASK-027-stats-panel.md) (F30 Stats), **version 1.2.0**:
+  - New files: `page/stats-charts.js`, `page/stats-data.js`, `page/stats.js`, `stats.css`.
+  - A Stats rail button below Tools opens a wide view: counts, tables and SVG charts for chats, contacts, groups, messages, activity and extension data, with a time filter.
+  - A background full scan, with pause / cancel / continue. Its totals are saved in IndexedDB `wabStats`, with no message text.
+  - New settings: `statsRail`, `statsScanSpeed`, `statsClearScan`.
+  - The history loader is now shared as `wab.exp.loadHistory`, used by chat export too.
+  - Mock-tested, and checked live by injection: placement, mount, real data.
+  - PROJECT.md (files, storage, landmarks, decision, risk), WA_INTERNALS.md (F30), REQUIREMENTS.md and README updated.
+
+## 2026-11-21
+
+- **Coder** — TASK-026 follow-up 4:
+  - Archive rows get a WhatsApp-style menu: Unarchive, Mute, Mark as read/unread, Delete, and Open WhatsApp's Archived view.
+  - The Chats rail button no longer looks selected while Archive is open (the selection pill is found and hidden).
+  - Mock-tested only.
+
+- **Coder** — TASK-026 follow-up 3 (owner's third test):
+  - **Editor:** "Send to chats" now looks like WhatsApp's Forward window; the draft name moved into the panel header; selection toolbar removed; WhatsApp-style search boxes; the send status no longer overlaps.
+  - **Right panel:** slides in and out like Contact info.
+  - **Archive:** styled like WhatsApp's chat list, with photos and no back arrow.
+  - **Rail:** the Chats button is not shown as selected while Archive is open.
+  - **Tools panel:** the tab bar is outside the scrolling area.
+  - Mock-tested only (Claude in Chrome disconnected).
+
 ## 2026-11-20
+
+- **Coder** — TASK-026 follow-up 2 (owner's second test):
+  - **Meta AI:** WhatsApp-style message menu (reactions, Reply with quote, Copy, Star, Good/Bad response with WhatsApp's own dialog, Delete for me), WhatsApp's wallpaper, selectable text.
+  - **Channels:** posts no longer cropped next to the panel.
+  - **Editor:** rebuilt with WhatsApp's own icons (new `page/wa-icons.js` + `shared/icons.js`), its formatting bar, a compose-style text card, chip tabs, a selection toolbar, and no outer scroll.
+  - Docs: PROJECT.md (landmarks: wallpaper, bubble widths, icons), WA_INTERNALS.md (message actions, icons), TASK-026 Result.
+
+- **Tasker** — Wrote [TASK-027](tasks/TASK-027-stats-panel.md) (F30 Stats panel, target v1.2.0): Stats rail button below Tools, wide view with counts / tables / SVG charts for chats, contacts, groups, messages, activity and extension data, time filter, background full scan with saved aggregates (IndexedDB `wab`/`stats`, no message content). Owner's answers: wide view, quick + full scan, filter yes, no export, all areas. F30 added to [REQUIREMENTS.md](REQUIREMENTS.md).
+
+- **Coder** — TASK-026 follow-up after the owner's test (still v1.1.0, unreleased):
+  - Meta AI replies (`rich_response`) are now shown, with Markdown.
+  - The right panel no longer covers Calls / Status / Channels / Communities.
+  - WhatsApp's measured colours and shapes are applied to the panel, Meta AI, Editor, previews and Archive.
+  - Bluesky preview removed; the Editor's outer scrollbar is hidden.
+  - PROJECT.md (new landmark), REQUIREMENTS.md and the TASK-026 Result updated.
+
+- **Coder** — Built [TASK-026](tasks/TASK-026-rail-archive-metaai-editor.md) (F25–F29), **version 1.1.0**.
+  - **New:**
+    - `page/rail.js` + `rail.css`: rail order, Archive button and Archive view with search; replaces F22.
+    - `rpanel.js` + `rpanel.css`: right panel host.
+    - `page/meta-ai.js` + `meta-ai.css`.
+    - `shared/waformat.js`.
+    - `editor/` (`editor.js`, `editor.css`, `styles.js`, `symbols.js`, `previews.js`, `previews.css`, `li-library.js`).
+    - `page/editor-send.js`.
+    - `linkedin/li.js` + `li.css`.
+  - **Changed:**
+    - `settings.js`: Editor tab, new switches, `archivedButton` removed.
+    - `chatlist.js` / `chatlist.css`: F22 removed.
+    - `blur.css`: new views blurred.
+    - Manifest: v1.1.0, linkedin.com host permission, new content-script entries.
+    - README.
+  - **Tested:**
+    - On mock pages: everything except real sends.
+    - Live, read-only: rail, drawer, Meta AI chat id, paste into the message box, and the 2026 LinkedIn page structure.
+    - Still to test in the installed extension: real sends and LinkedIn features on linkedin.com.
+  - **Bugs found and fixed while testing:** Markdown paste turned bold into italic; a MutationObserver loop in `li.js` that blocked the insights save, and the same risk in `rail.js`.
+  - PROJECT.md (architecture, landmarks, storage keys), WA_INTERNALS.md and REQUIREMENTS.md updated.
+
+- **Tasker** — Wrote [TASK-026](tasks/TASK-026-rail-archive-metaai-editor.md): **one task for F25–F29** (owner asked for as few task files as possible), built in parts A → F: rail order + Archive view with search (replaces F22) → right panel host + Meta AI chat → Editor core (WhatsApp + Unicode styles, fonts, lists, symbols, `:` emoji, Smart Paste, Markdown) → drafts library → previews + send to open chat + paced send to chats → LinkedIn on-page features. New Editor tab in the panel; target version 1.1.0. Tasker defaults listed in the task (switches on, insert-without-send, cap reuses `forwardMax`, Unicode CLDR emoji data, LinkedIn only).
+- **Manager** — Recorded F25 (rail order, Archive), F26 (right panel, Meta AI), F27 (Editor writing + drafts), F28 (previews, sending), F29 (LinkedIn features) in REQUIREMENTS.md from the owner's Advisor-chat answers. PROJECT.md Decisions: rail re-ordered visually only; own Archive list replaces F22; one right panel at a time; Meta AI as our own chat window; Editor rebuilds Post Formatter (`ref/ref extend`) without sign-in, Pro/paywall and AI, LinkedIn features kept; WhatsApp formatting as a style variant and the default; extension also runs on linkedin.com; **sending new text to many chats allowed** (cap `forwardMax`, 1–4 s random gap) — reverses "no bulk messaging" for this feature. Three new risks. F22 marked "to be replaced by F25"; backlog note updated.
 
 - **Coder** — Release prep, **version 1.0.0** (first public release on GitHub).
   - **Code check:** all scripts pass a syntax check. No `console.log`, `debugger`, TODOs or test hooks remain.

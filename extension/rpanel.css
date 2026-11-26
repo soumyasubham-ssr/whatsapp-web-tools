@@ -1,0 +1,211 @@
+/* WhatsApp Web Tools — F26 right-side panel host (TASK-026), rpanel.js.
+ * Theme tokens here are shared by the Meta AI panel (meta-ai.css) and the Editor (editor/editor.css). */
+/* Colours measured from WhatsApp Web itself (live 2026-11-20): dark background #161717, text #fafafa,
+   secondary 60 % white, pill inputs at 10 % white, incoming bubble #242626, outgoing #144d37,
+   selected chip #103529 / #d9fdd3, green #21c063 with #0a0a0a text, Roboto 14/20 px. */
+#wab-rpanel {
+  --wab-bg: #ffffff;
+  --wab-surface: #ffffff;
+  --wab-card: #ffffff;
+  --wab-fg: #0a0a0a;
+  --wab-muted: rgba(0, 0, 0, 0.6);
+  --wab-border: rgba(0, 0, 0, 0.08);
+  --wab-hover: rgba(0, 0, 0, 0.05);
+  --wab-active: rgba(0, 0, 0, 0.08);
+  --wab-accent: #1daa61;
+  --wab-accent-fg: #ffffff;
+  --wab-chip: rgba(0, 0, 0, 0.05);
+  --wab-chip-on: #d9fdd3;
+  --wab-chip-on-fg: #15603e;
+  --wab-input: #f6f5f4;
+  --wab-bad: #d42a47;
+  --wab-warn-bg: #fff4e5;
+  --wab-warn-fg: #8a5300;
+  --wab-out: #d9fdd3; /* outgoing bubble */
+  --wab-in: #ffffff; /* incoming bubble */
+  --wab-chat-bg: #f5f1eb;
+  --wab-menu: #ffffff;
+  --wab-shadow: 0 2px 5px rgba(11, 20, 26, 0.26), 0 2px 10px rgba(11, 20, 26, 0.16);
+
+  position: relative;
+  z-index: 300;
+  flex: 0 0 30%;
+  min-width: 340px;
+  max-width: 560px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--wab-bg);
+  color: var(--wab-fg);
+  border-left: 1px solid var(--wab-border);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  overflow: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 127, 127, 0.35) transparent;
+}
+body.dark #wab-rpanel {
+  --wab-bg: #161717;
+  --wab-surface: #161717;
+  --wab-card: #242626;
+  --wab-fg: #fafafa;
+  --wab-muted: rgba(255, 255, 255, 0.6);
+  --wab-border: rgba(255, 255, 255, 0.1);
+  --wab-hover: rgba(255, 255, 255, 0.06);
+  --wab-active: rgba(255, 255, 255, 0.1);
+  --wab-accent: #21c063;
+  --wab-accent-fg: #0a0a0a;
+  --wab-chip: rgba(255, 255, 255, 0.1);
+  --wab-chip-on: #103529;
+  --wab-chip-on-fg: #d9fdd3;
+  --wab-input: rgba(255, 255, 255, 0.1);
+  --wab-bad: #f15c6d;
+  --wab-warn-bg: #3a2c12;
+  --wab-warn-fg: #ffd28a;
+  --wab-out: #144d37;
+  --wab-in: #242626;
+  --wab-chat-bg: #161717;
+  --wab-menu: #1d1f1f;
+  --wab-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+/* Calls, Status, Channels, Communities and You open in full-width absolute layers of the main row
+   (live 2026-11-20: `[data-testid="drawer-fullscreen"]` and the row holding `[data-testid="drawer-middle"]`).
+   While our panel is open they end where it starts, instead of running under it. */
+html.wab-rp-open :is([data-testid="drawer-fullscreen"], div:has(> [data-testid="drawer-middle"])) {
+  right: var(--wab-rp-w, 0px) !important;
+  width: auto !important;
+}
+/* WhatsApp sizes some bubbles (channel posts, media) for the full window width; with the narrower
+   conversation they ran under our panel. Let them shrink while the panel is open (checked live). */
+html.wab-rp-open #main div:has(> [data-testid="msg-container"]) { box-sizing: border-box !important; }
+html.wab-rp-open #main [data-testid="msg-container"] { width: auto !important; max-width: 100% !important; min-width: 0 !important; }
+html.wab-rp-open #main [data-testid="msg-container"] :is(img, video) { max-width: 100% !important; height: auto !important; }
+
+/* WhatsApp's chat wallpaper behind our chat-like areas (values copied by rpanel.js) */
+#wab-rpanel .wab-wall { position: relative; isolation: isolate; background-color: var(--wab-chat-bg); }
+#wab-rpanel .wab-wall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--wab-wall-color, transparent);
+  -webkit-mask-image: var(--wab-wall-mask, none);
+  mask-image: var(--wab-wall-mask, none);
+  -webkit-mask-size: var(--wab-wall-size, 540px 960px);
+  mask-size: var(--wab-wall-size, 540px 960px);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  opacity: var(--wab-wall-op, 1);
+  pointer-events: none;
+}
+#wab-rpanel[hidden] { display: none; }
+#wab-rpanel:focus { outline: none; }
+#wab-rpanel *, #wab-rpanel *::before, #wab-rpanel *::after { box-sizing: border-box; }
+#wab-rpanel [hidden] { display: none !important; }
+/* no layout row found → float over the right edge */
+#wab-rpanel.wab-rp-float {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  min-width: 0;
+  box-shadow: var(--wab-shadow);
+}
+
+.wab-rp-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 12px 0 14px;
+}
+.wab-rp-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wab-muted);
+  cursor: pointer;
+}
+.wab-rp-close:hover { background: var(--wab-hover); color: var(--wab-fg); }
+.wab-rp-titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.wab-rp-sub { font-size: 13px; line-height: 18px; color: var(--wab-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wab-rp-title { margin: 0; font-size: 16px; line-height: 21px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wab-rp-actions { display: flex; align-items: center; gap: 4px; }
+.wab-rp-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+/* shared small controls */
+#wab-rpanel .wab-ibtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--wab-muted);
+  font: inherit;
+  cursor: pointer;
+}
+#wab-rpanel .wab-ibtn:hover { background: var(--wab-hover); color: var(--wab-fg); }
+#wab-rpanel .wab-ibtn[aria-pressed="true"], #wab-rpanel .wab-ibtn.wab-on { background: var(--wab-active); color: var(--wab-fg); }
+#wab-rpanel .wab-ibtn:disabled { opacity: 0.4; cursor: default; }
+#wab-rpanel :focus-visible { outline: 2px solid var(--wab-accent); outline-offset: 1px; }
+#wab-rpanel .wab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--wab-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--wab-accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#wab-rpanel .wab-btn:hover { background: var(--wab-hover); }
+#wab-rpanel .wab-btn.wab-primary { background: var(--wab-accent); border-color: var(--wab-accent); color: var(--wab-accent-fg); }
+#wab-rpanel .wab-btn.wab-primary:hover { filter: brightness(1.06); }
+#wab-rpanel .wab-btn.wab-danger { color: var(--wab-bad); }
+#wab-rpanel .wab-btn.wab-plain { color: var(--wab-fg); }
+#wab-rpanel .wab-btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+
+/* WhatsApp formatting (shared/waformat.js) */
+#wab-rpanel .wab-f-code { padding: 1px 4px; border-radius: 4px; background: rgba(127, 127, 127, 0.18); font-family: Consolas, "Courier New", monospace; font-size: 0.92em; }
+#wab-rpanel .wab-f-mono { font-family: Consolas, "Courier New", monospace; white-space: pre-wrap; }
+#wab-rpanel .wab-f-pre { margin: 4px 0; padding: 8px 10px; border-radius: 6px; background: rgba(127, 127, 127, 0.14); font-family: Consolas, "Courier New", monospace; font-size: 13px; white-space: pre-wrap; overflow-x: auto; }
+#wab-rpanel .wab-f-h { display: block; margin: 4px 0 2px; font-weight: 600; }
+#wab-rpanel .wab-f-quote { display: block; padding-left: 8px; border-left: 3px solid rgba(127, 127, 127, 0.45); color: var(--wab-muted); }
+#wab-rpanel .wab-f-li { display: block; padding-left: 18px; text-indent: -14px; }
+#wab-rpanel .wab-f-bullet, #wab-rpanel .wab-f-num { display: inline-block; min-width: 14px; text-indent: 0; }
+#wab-rpanel a { color: #027eb5; }
+body.dark #wab-rpanel a { color: #53bdeb; }
+#wab-rpanel ::-webkit-scrollbar { width: 6px; height: 6px; }
+#wab-rpanel ::-webkit-scrollbar-thumb { background: rgba(127, 127, 127, 0.35); border-radius: 3px; }
+#wab-rpanel ::-webkit-scrollbar-track { background: transparent; }
+#wab-rpanel .wab-ico { display: inline-flex; align-items: center; justify-content: center; }
+
+/* inner wrapper: holds the header and bodies (TASK-028 B) */
+.wab-rp-inner { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+
+/* open / close like WhatsApp's right drawer (Contact info): the panel's width animates (rpanel.js,
+   Web Animations on flex-basis), so the conversation moves together with it. While it animates,
+   the inner wrapper keeps the final width, anchored right, and the host clips it. */
+#wab-rpanel.wab-rp-pre { flex-basis: 0; }
+#wab-rpanel.wab-rp-pre, #wab-rpanel.wab-rp-anim { min-width: 0; max-width: none; }
+#wab-rpanel.wab-rp-anim > .wab-rp-inner { position: absolute; top: 0; right: 0; bottom: 0; flex: none; }
+#wab-rpanel.wab-rp-pre, #wab-rpanel.wab-rp-leave { pointer-events: none; }

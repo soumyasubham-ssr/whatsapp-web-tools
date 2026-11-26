@@ -1,6 +1,6 @@
 # Requirements & Features
 
-**Last Updated:** 2026-11-20 (Auditor — statuses reconciled before the GitHub release)
+**Last Updated:** 2026-11-26 (Auditor — statuses checked against the code and the owner's live checks; v1.2.1 released)
 
 Status values: `Planned` → `Task written` → `In progress` → `Done (untested live)` → `Done (verified live)`.
 
@@ -9,7 +9,7 @@ Status values: `Planned` → `Task written` → `In progress` → `Done (unteste
 | F1 | Resizable chat list column | always on | Done (verified live) | [TASK-001](tasks/TASK-001-resizable-chat-list.md), [BUG-001](tasks/BUG-001-grey-line-after-resize.md) |
 | F2 | Sidebar settings button + popup menu with toggles | — | Done (verified live); popup superseded by F10 (rail button kept) | [TASK-002](tasks/TASK-002-settings-menu.md) |
 | — | Groundwork: access to WhatsApp's internals (needed by F3–F8) | — | Done (verified live) — [WA_INTERNALS.md](WA_INTERNALS.md) | [TASK-003](tasks/TASK-003-wa-internals-spike.md) |
-| F3 | Don't send read confirmations | **On** | Done (verified live 2026-11-18: chats, voice notes, statuses); [BUG-004](tasks/BUG-004-voice-note-played-receipt-leaks.md) fixed | [TASK-004](tasks/TASK-004-block-read-receipts.md) |
+| F3 | Don't send read confirmations | **On** | Done (verified live 2026-11-18: chats, voice notes, statuses); [BUG-004](tasks/BUG-004-voice-note-played-receipt-leaks.md) fixed; "Mark as read" overlaps WhatsApp's scroll-down button → moved to the chat header in [TASK-028](tasks/TASK-028-ui-polish-markread-panel-stats.md) Part A (built v1.2.1, mock-tested; live check pending) | [TASK-004](tasks/TASK-004-block-read-receipts.md) |
 | F4 | Hide "online" status | Off | Done (verified live 2026-11-18); [BUG-005](tasks/BUG-005-pushname-presence-leaks-online.md) fixed | [TASK-005](tasks/TASK-005-hide-online.md) |
 | F5 | Hide "typing…" status | Off | Done (verified live 2026-11-18) | [TASK-006](tasks/TASK-006-hide-typing.md) |
 | F6 | Restore deleted messages | Off | Done (verified live 2026-11-18 after [BUG-006](tasks/BUG-006-deleted-message-id-changes.md)); earlier [BUG-003](tasks/BUG-003-restore-deleted-not-working.md) | [TASK-007](tasks/TASK-007-restore-deleted.md) |
@@ -28,9 +28,15 @@ Status values: `Planned` → `Task written` → `In progress` → `Done (unteste
 | F19 | Export a chat's history | — | Done (verified live 2026-11-19 on the owner's data, files kept in memory) | [TASK-020](tasks/TASK-020-export-chat-history.md) |
 | F20 | Settings panel tabs (Privacy · Blur · Chats · Export · About) | — | Done, v0.20.0 (seen in the owner's installed extension, 2026-11-19) | [TASK-022](tasks/TASK-022-settings-tabs.md) |
 | F21 | Group badge on group photos | **On** | Built, v0.21.0 (chat list, archived list and forward dialog seen live; header, search and new-chat lists not checked) | [TASK-023](tasks/TASK-023-group-badge-archived-button.md) |
-| F22 | Archived button next to "New chat" | **On** | Done, v0.21.0 (verified live; Calls/Channels placement fixed in BUG-010, v0.24.1) | [TASK-023](tasks/TASK-023-group-badge-archived-button.md) |
+| F22 | Archived button next to "New chat" | **On** | Done, v0.21.0; **removed in v1.1.0, replaced by F25** (TASK-026) | [TASK-023](tasks/TASK-023-group-badge-archived-button.md) |
 | F23 | Higher forward limit, sent in paced batches | Off | Built, v0.23.0 (limit verified live by injection; batching tested with a fake send; owner reported the real-forward check done, 2026-11-20 — not observed by an AI session) | [TASK-024](tasks/TASK-024-forward-limit-paced.md) |
 | F24 | Your Lists as one-click chips in the forward dialog (skips the source chat) | **On** | Built, v0.24.0 (verified live by injection: chips, add/untick, overlap, cap, one-group rule, source chat; nothing sent; owner reported the installed-extension check done, 2026-11-20) | [TASK-025](tasks/TASK-025-forward-list-chips.md) |
+| F25 | New rail order + Archive rail button opening our own archived-chat list with search (replaces F22) | **On** | Built, v1.1.0 (mock-tested; rail order checked live by injection; full live check pending) | [TASK-026](tasks/TASK-026-rail-archive-metaai-editor.md) |
+| F26 | Right-side panel host + Meta AI as its own chat window | **On** | Built, v1.1.0 (owner tested: sending to Meta AI works; replies are `rich_response` messages, rendering fixed 2026-11-20; overlap on Calls/Status/Channels fixed); smoother open/close in [TASK-028](tasks/TASK-028-ui-polish-markread-panel-stats.md) Part B (built v1.2.1, mock-tested; live check pending) | [TASK-026](tasks/TASK-026-rail-archive-metaai-editor.md) |
+| F27 | Editor: formatting (WhatsApp + Unicode fonts), lists, symbols, emoji, Smart Paste, drafts | **On** | Built, v1.1.0 (mock-tested; style engine unit-tested) | [TASK-026](tasks/TASK-026-rail-archive-metaai-editor.md) |
+| F28 | Editor: previews (WhatsApp, LinkedIn, X, Threads, Facebook), send to open chat, send to many chats (paced) | **On** (sending to many: each send confirmed) | Built, v1.1.0 (mock-tested incl. 1–4 s gaps, Cancel, stop on refusal; paste into the real message box checked live; real sends not tested) | [TASK-026](tasks/TASK-026-rail-archive-metaai-editor.md) |
+| F29 | LinkedIn on-page features: toolbar, live preview, hook check, comment preview, saved posts, post insights | **On** | Built, v1.1.0 (mock-tested against the live 2026 LinkedIn structure; not tested on linkedin.com itself) | [TASK-026](tasks/TASK-026-rail-archive-metaai-editor.md) |
+| F30 | Stats panel: counts, tables and charts of chats, contacts, groups, messages, activity and extension data; time filter; background full scan | **On** | Built, v1.2.0 (mock-tested incl. full scan; rail button, mount and rendering checked live by injection; full scan on a real account pending); hover values on charts and tiles in [TASK-028](tasks/TASK-028-ui-polish-markread-panel-stats.md) Part C (v1.2.1; **chart hovers confirmed live by the owner** 2026-11-26); shown as **"Statistics"** since TASK-028 | [TASK-027](tasks/TASK-027-stats-panel.md) |
 | — | Review F3–F9 against WAIncognito and fix gaps | — | Done (verified live): BUG-004 … BUG-007 fixed | [TASK-012](tasks/TASK-012-waincognito-review.md) |
 
 Defaults are taken from the owner's reference screenshots (2026-11-18).
@@ -42,6 +48,8 @@ Defaults are taken from the owner's reference screenshots (2026-11-18).
 **Build order for F20–F22 and BUG-009 (agreed with the owner 2026-11-19)** — TASK-022 (tabs) → TASK-023 (group badge + Archived button). The F21/F22 switches live in the new Chats tab, so the tabs come first. BUG-009 is independent and can be fixed any time. TASK-021 (F11) goes into the Chats tab whenever it is built.
 
 **Build order for F23–F24 (2026-11-19)** — TASK-024 (forward limit + paced sending) → TASK-025 (List chips). Lists often hold more than 5 chats, so the chips need the higher limit first.
+
+**F25–F29 (2026-11-20)** — owner asked for as few task files as possible, so all five are in **one task, TASK-026**, built in parts A → F in one Coder session (rail and Archive → right panel and Meta AI → Editor core → drafts → previews and sending → LinkedIn).
 
 ---
 
@@ -276,6 +284,52 @@ Built (TASK-025): each chip shows the list name and its chat count, and a short 
 
 WhatsApp Business labels show as chips too; built-in filters (Unread, Favourites, Groups, Communities) don't.
 
+## Features requested 2026-11-20 (Advisor chat with the owner)
+
+The owner asked for a new left rail, an Archive view with search, Meta AI in a side panel, and an Editor based on the Post Formatter extension (`ref/ref extend`). Full spec: [TASK-026](tasks/TASK-026-rail-archive-metaai-editor.md).
+
+## F25 — New rail order + Archive
+
+- Rail order: **Chats · Archive · Communities · Calls · Status · Channels · divider · Meta AI · Editor**. Our Tools button (F2) stays in the bottom group.
+- **Archive** opens a list of archived chats inside the chat list column, looking like the Chats list (photo, name, last message, time, unread badge), with **its own search bar**. Clicking a row opens the chat. The rail button shows the unread archived count.
+- Replaces F22: the header Archived button is removed; WhatsApp's own Archived row stays hidden while F25 is on.
+
+## F26 — Right-side panel + Meta AI
+
+- One panel on the right of the conversation area, like Contact info, with an ✕. Used by Meta AI and Editor; **opening one closes the other**.
+- **Meta AI** works as an independent chat in that panel: messages, a message box and Send. The chat open in the middle stays open. Hidden when the account has no Meta AI.
+
+## F27 — Editor: writing and formatting
+
+All writing features of Post Formatter, minus sign-in, Pro plans and payments, and AI proofread/style (owner: "drop it"):
+
+- Text box with undo/redo, clear, copy, character and word count.
+- Styles: Bold, Italic, Bold + Italic (each with **WhatsApp**, Sans or Serif variant; **WhatsApp is the default**), Underline, Strikethrough, Monospace, inline code, quote, case change, and 20+ Unicode fonts (Script, Bold Script, Fraktur, Bold Fraktur, Double-Struck, Sans-Serif, Monospace, Small Caps, Bubble, Black Bubble, Square, Slashed, …).
+- Lists: bullet, numbered, lettered, arrow, check, checkbox, star, diamond, … and emoji lists.
+- Symbols / Emoji / Currency / Kaomoji picker with search and "Recently used"; "type : for emoji" suggestions.
+- Smart Paste (Google Docs, Word, Notion, Markdown) and Markdown-as-you-type.
+- Drafts library: save, update, save as new, rename, folders, tags, Draft/Ready status, search, filter, copy, delete with undo.
+
+## F28 — Editor: previews and sending
+
+- Previews: **WhatsApp bubble** (light/dark), LinkedIn (desktop/mobile, "…more" cut, hook check), X, Threads, Facebook (Bluesky removed by the owner, 2026-11-20).
+- **Send to open chat**: puts the text into WhatsApp's message box of the open chat, ready to send.
+- **Send to chats**: pick chats (search, List chips), up to the `forwardMax` cap (5–50); confirm, then sent **one chat at a time with a random 1–4 s gap**, progress + Cancel, stops on the first refusal (owner's decision, ban risk accepted).
+
+## F29 — LinkedIn on-page features
+
+Kept from Post Formatter (owner: "don't remove the LinkedIn features"), running on linkedin.com: formatting toolbar in the post and comment boxes, live feed preview next to Post, "…more" cut marker, hook check, comment preview, save-post bookmark (Saved posts in the Editor library), post insights read from your own activity page (Insights in the Editor library). Each has its own switch in the Editor settings tab.
+
+## Features requested 2026-11-20 (second Advisor chat with the owner)
+
+## F30 — Stats panel
+
+A **Stats** button in the rail, right below the Tools button, opens a **wide view** (over the chat list and conversation, like Calls / Status) styled like WhatsApp in light and dark theme. It shows counts, tables and our own SVG charts for **all areas**: chats, contacts, groups, messages, activity (hour × weekday heatmap, busiest days) and the extension's own data (restored deleted messages, kept view-once, held receipts, drafts, saved posts). A **time filter** (7 d / 30 d / 90 d / 1 y / all / custom) applies to message and activity figures. **Quick stats** use the messages WhatsApp already has loaded; a **Full scan** button loads older history chat by chat **in the background** while WhatsApp stays usable (pause / cancel, progress on the rail button). Scan results are kept as aggregates only, never message content. **No export** of stats (owner's choice). Everything is computed locally.
+
+## Features requested 2026-11-26 (Advisor chat with the owner)
+
+Polish of existing features, all in [TASK-028](tasks/TASK-028-ui-polish-markread-panel-stats.md) (target v1.2.1): "Mark as read" (F3/F13) moves into the chat header as an icon with a count, because it covered WhatsApp's scroll-down button; Meta AI / Editor (F26) open and close as smoothly as WhatsApp's Contact info; Stats (F30) show exact values on hover for every chart and number tile.
+
 ## Review of F3–F9 against WAIncognito
 
 Re-check each built feature against how WAIncognito does it and fix gaps. Known items already: device detection now uses the sender's device number (fixed in BUG-002); deleted-message detection (BUG-003). Check also: held status-view receipts, "played" receipts for voice notes, behaviour after a reconnect.
@@ -288,4 +342,4 @@ _Record each new idea here with the next F-number before a task is written._
 
 | Idea | Note |
 |---|---|
-| Send one message to multiple groups | An earlier version was built on 2026-11-10 and removed on 2026-11-18 when the owner chose to start fresh. Not scheduled; only revive if the owner asks. WAExport's bulk sender was also left out on 2026-11-18 (ban risk). F23/F24 (2026-11-19) cover forwarding an existing message to many chats, with a cap and pacing; they do not compose or schedule messages. |
+| Send one message to multiple groups | An earlier version was built on 2026-11-10 and removed on 2026-11-18 when the owner chose to start fresh. Not scheduled; only revive if the owner asks. WAExport's bulk sender was also left out on 2026-11-18 (ban risk). F23/F24 (2026-11-19) cover forwarding an existing message to many chats, with a cap and pacing; they do not compose or schedule messages. **2026-11-20:** F28 now lets the Editor send newly written text to up to `forwardMax` chats, one at a time with a 1–4 s gap (owner's decision); scheduling and sending to numbers outside your chats are still out. |

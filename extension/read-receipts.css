@@ -1,25 +1,80 @@
-/* WhatsApp Web Tools — F3: "Mark as read" / "Mark as viewed" buttons (TASK-004) */
+/* WhatsApp Web Tools — F3: "Mark as read" / "Mark as viewed" buttons (TASK-004, restyled TASK-028 A)
+ * Colours: WhatsApp's current green #1daa61 (light) / #21c063 (dark, with #0a0a0a text). */
+
+/* "Mark as read": round icon in the open chat's header row, before WhatsApp's own icons */
+.wab-mr-item { display: inline-flex; flex: 0 0 auto; align-items: center; }
+.wab-mr-item[hidden] { display: none !important; }
+.wab-mr-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wab-mr-fg, rgba(0, 0, 0, 0.6));
+  cursor: pointer;
+  filter: none !important; /* never blurred by F14 */
+}
+body.dark .wab-mr-btn { color: var(--wab-mr-fg, rgba(255, 255, 255, 0.6)); }
+.wab-mr-btn:hover { background: rgba(0, 0, 0, 0.05); }
+body.dark .wab-mr-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.wab-mr-btn:disabled { opacity: 0.5; cursor: default; }
+.wab-mr-btn:focus-visible { outline: 2px solid #1daa61; outline-offset: 1px; }
+body.dark .wab-mr-btn:focus-visible { outline-color: #21c063; }
+.wab-mr-btn .wab-ico, .wab-mr-btn svg { display: block; pointer-events: none; }
+.wab-mr-count {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #1daa61;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--wab-mr-ring, #ffffff);
+  pointer-events: none;
+}
+body.dark .wab-mr-count { background: #21c063; color: #0a0a0a; --wab-mr-ring: #161717; }
+
+/* pills: "Mark as viewed" (status viewer) and the "Mark as read" fallback */
 .wab-receipt-btn {
   position: fixed;
   z-index: 10000;
-  padding: 6px 14px;
-  border: 1px solid #00a884;
+  height: 36px;
+  padding: 0 18px;
+  border: 0;
   border-radius: 18px;
-  background: #ffffff;
-  color: #008069;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
+  background: #1daa61;
+  color: #ffffff;
   font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 36px;
+  white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(11, 20, 26, 0.15);
+  box-shadow: 0 2px 5px rgba(11, 20, 26, 0.26), 0 2px 10px rgba(11, 20, 26, 0.16);
 }
 .wab-receipt-btn[hidden] { display: none; }
-.wab-receipt-btn:hover { background: #f0faf7; }
-.wab-receipt-btn:disabled { opacity: 0.6; cursor: default; }
-.wab-receipt-btn:focus-visible { outline: 2px solid #00a884; outline-offset: 2px; }
-body.dark .wab-receipt-btn { background: #202c33; color: #21c063; border-color: #21c063; }
-body.dark .wab-receipt-btn:hover { background: #2a3942; }
+.wab-receipt-btn:hover { filter: brightness(1.06); }
+.wab-receipt-btn:disabled { opacity: 0.6; cursor: default; filter: none; }
+.wab-receipt-btn:focus-visible { outline: 2px solid #1daa61; outline-offset: 2px; }
+body.dark .wab-receipt-btn { background: #21c063; color: #0a0a0a; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), 0 2px 12px rgba(0, 0, 0, 0.5); }
+body.dark .wab-receipt-btn:focus-visible { outline-color: #21c063; }
+
+/* "Mark as read" fallback: centred above the message box (never the bottom-right corner,
+   where WhatsApp's scroll-down button sits); left/bottom set by page/read-receipts.js */
+.wab-receipt-pill { transform: translateX(-50%); }
 
 /* status viewer: bottom centre, above WhatsApp's overlay */
 #wab-mark-viewed {

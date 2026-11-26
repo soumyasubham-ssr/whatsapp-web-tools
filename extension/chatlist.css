@@ -1,4 +1,4 @@
-/* WhatsApp Web Tools — chat list extras (TASK-023): F21 group badge, F22 archived button */
+/* WhatsApp Web Tools — chat list extras (TASK-023): F21 group badge (F22 moved to rail.css as F25, TASK-026) */
 
 /* ---------- F21: group badge on the avatar's bottom-right ---------- */
 .wab-gb-host { position: relative; }
@@ -26,31 +26,3 @@ body.dark .wab-gb {
   --wab-gb-fg: #aebac1;
 }
 .wab-gb svg { width: 72%; height: 72%; display: block; }
-
-/* ---------- F22: archived button in the chat list header ---------- */
-html.wab-arch-on [data-testid="chatlist-panel-archived-button"] { display: none !important; }
-#wab-arch-item[hidden] { display: none !important; }
-/* the copied Menu wrapper brings WhatsApp's 8px left margin on top of the group's 8px gap,
-   which made Menu → Archived 16px but Archived → New chat 8px (BUG-010) */
-#wab-arch-item { margin-left: 0 !important; }
-.wab-arch-btn { position: relative; }
-.wab-arch-count {
-  position: absolute;
-  top: 1px;
-  right: 0;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 8px;
-  background: #1daa61;
-  color: #ffffff;
-  font-size: 10px;
-  line-height: 16px;
-  font-weight: 600;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  box-sizing: border-box;
-  pointer-events: none;
-}
-body.dark .wab-arch-count { background: #21c063; color: #111b21; }
-.wab-arch-count[hidden] { display: none; }
